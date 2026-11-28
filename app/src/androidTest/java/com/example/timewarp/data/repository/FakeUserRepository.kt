@@ -135,4 +135,10 @@ class FakeUserRepository @Inject constructor() : UserRepository {
     override fun observeUsers(): Flow<List<User>> = usersState.map{
           it.values.toList()
     }
+
+    override suspend fun updateUserType(userId: String, userType: UserType) {
+        usersState.value[userId]?.let { user ->
+            usersState.value = usersState.value + (userId to user.copy(userType = userType))
+        }
+    }
 }

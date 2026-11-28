@@ -198,6 +198,28 @@ class AccountTest {
         scenario.close()
     }
 
+    @Test
+    fun changeUserType_confirmChangesApply() {
+        val scenario = openAccount()
+        changeType("Campsite Owner")
+        assertEquals(
+            UserType.CampsiteOwner,
+            runBlocking { userRepository.getUser("account-user")?.userType }
+        )
+        changeType("Admin")
+        assertEquals(
+            UserType.Admin,
+            runBlocking { userRepository.getUser("account-user")?.userType }
+        )
+        changeType("Entrant")
+        assertEquals(
+            UserType.Entrant,
+            runBlocking { userRepository.getUser("account-user")?.userType }
+        )
+
+        scenario.close()
+    }
+
     /*
     * This shows the profile is filled with "No user found"
     */
@@ -232,6 +254,17 @@ class AccountTest {
             authRepository.getUserId() != "account-user"
         }
     }
+    /*
+  
+     */
+    private fun changeType(type: String) {
+        composeRule.onNodeWithTag("change_type").performClick()
+        waitForText("Entrant")
+        waitForText("Campsite Owner")
+        waitForText("Admin")
+
+        composeRule.onNodeWithText(type).performClick()
+    }
 
     /*
     * This function waits for 5 seconds for the tag to appear on the screen
@@ -240,6 +273,10 @@ class AccountTest {
         composeRule.onAllNodesWithTag(tag)
             .fetchSemanticsNodes(atLeastOneRootRequired = false)
             .isNotEmpty()
+    }
+
+    private fun waitForText(text: String) = composeRule.waitUntil(5_000) {
+        composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
     }
 
     /*

@@ -1,6 +1,7 @@
 package com.example.timewarp.domain.repository
 
 import com.example.timewarp.domain.model.User
+import com.example.timewarp.domain.model.UserType
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -61,4 +62,6 @@ interface UserRepository {
      * @return a flow emitting every user account and updated when the collection changes
      */
     fun observeUsers(): Flow<List<User>>
+
+    suspend fun updateUserType(userId: String, userType: UserType)
 }
