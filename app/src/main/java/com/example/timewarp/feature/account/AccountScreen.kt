@@ -127,6 +127,9 @@ fun AccountScreen(
                     type = BaseInputType.Dropdown(userTypeLabels.values.toList()),
                     enabled = !isUpdatingType,
                     placeholder = "Select User Type",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("change_type")
                 )
             }
             BaseButton(
