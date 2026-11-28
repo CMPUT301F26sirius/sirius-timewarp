@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.component.BaseButton
@@ -38,6 +39,8 @@ import com.example.timewarp.ui.component.BaseInputType
 import com.example.timewarp.ui.theme.PitchLink
 import com.example.timewarp.ui.theme.PitchMutedText
 import com.example.timewarp.ui.theme.TimewarpTheme
+import kotlin.collections.getValue
+
 
 @Composable
 fun AccountScreen(
@@ -50,8 +53,11 @@ fun AccountScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val isUpdatingNotifications by viewModel.isUpdatingNotifications.collectAsStateWithLifecycle()
+    val isUpdatingType by viewModel.isUpdatingType.collectAsStateWithLifecycle()
     val isDeleting by viewModel.isDeleting.collectAsStateWithLifecycle()
+    val userTypeLabels = viewModel.userTypeLabels
     val scrollState = rememberScrollState()
+
 
     var showDelete by rememberSaveable { mutableStateOf(false) }
     // State Interpretation & Navigation
@@ -110,6 +116,17 @@ fun AccountScreen(
                     type = BaseInputType.Boolean,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isUpdatingNotifications,
+                )
+                BaseInput(
+                    label = "User Type",
+                    value = userTypeLabels[user.userType] ?: "",
+                    onValueChange = {label ->
+                        userTypeLabels.entries.firstOrNull() { it.value == label }
+                            ?.let { viewModel.switchUserType(it.key) }
+                    },
+                    type = BaseInputType.Dropdown(userTypeLabels.values.toList()),
+                    enabled = !isUpdatingType,
+                    placeholder = "Select User Type",
                 )
             }
             BaseButton(

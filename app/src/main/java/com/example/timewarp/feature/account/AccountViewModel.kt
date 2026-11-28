@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.model.ReservationState
+import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.ProfileRepository
@@ -51,6 +52,12 @@ class AccountViewModel @Inject constructor(
     val isUpdatingType: StateFlow<Boolean> = _isUpdatingType.asStateFlow()
 
     private val _isDeleting = MutableStateFlow(false)
+
+    val userTypeLabels = mapOf(
+        UserType.Entrant to "Entrant",
+        UserType.CampsiteOwner to "Campsite Owner",
+        UserType.Admin to "Admin",
+    )
 
     val isDeleting: StateFlow<Boolean> = _isDeleting.asStateFlow()
 
@@ -101,27 +108,27 @@ class AccountViewModel @Inject constructor(
                 _isDeleting.value = false
             }
         }
+    }
 
-        fun switchUserType(userType: UserType) {
-            val user = currentUser.value
-            if (user == null) {
-                _state.value = AccountState.Error("Unable to find the signed-in user")
-                return
-            }
-
-            viewModelScope.launch {
-                _isUpdatingType.value = true
-                try {
-                    userRepository.updateUserType(user.userId, userType)
-                    _state.value = AccountState.Idle
-                } catch (e: Exception) {
-                    _state.value = AccountState.Error("Unable to update User Type")
-                } finally {
-                    _isUpdatingType.value = false
-                }
-            }
-
+    fun switchUserType(userType: UserType) {
+        val user = currentUser.value
+        if (user == null) {
+            _state.value = AccountState.Error("Unable to find the signed-in user")
+            return
         }
+
+        viewModelScope.launch {
+            _isUpdatingType.value = true
+            try {
+                userRepository.updateUserType(user.userId, userType)
+                _state.value = AccountState.Idle
+            } catch (e: Exception) {
+                _state.value = AccountState.Error("Unable to update User Type")
+            } finally {
+                _isUpdatingType.value = false
+            }
+        }
+
     }
 
 }
