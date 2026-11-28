@@ -42,9 +42,9 @@ import javax.inject.Inject
 // Responsible for describing the one main button the user can press on this lottery.
 sealed interface LotteryAction {
     data object JoinLottery : LotteryAction
-    data object JoinWaitlist : LotteryAction
     data class LeaveWaitlist(val reservationId: String) : LotteryAction
     data class ViewReservation(val reservationId: String) : LotteryAction
+    data object BookingPeriod : LotteryAction
     data object None : LotteryAction
 }
 
@@ -214,9 +214,7 @@ class LotteryDetailsViewModel @Inject constructor(
     fun join() {
         val current = _state.value as? LotteryDetailsState.Content ?: return
         val lottery = loadedLottery ?: return
-        if (current.action !is LotteryAction.JoinLottery &&
-            current.action !is LotteryAction.JoinWaitlist
-        ) return
+        if (current.action !is LotteryAction.JoinLottery) return
 
         runAction {
             val reservation = Reservation(
@@ -284,7 +282,7 @@ class LotteryDetailsViewModel @Inject constructor(
 
         return when {
             today >= registration.start && today <= registration.end -> LotteryAction.JoinLottery
-            today > registration.end && today <= booking.end -> LotteryAction.JoinWaitlist
+            today >= booking.start && today <= booking.end -> LotteryAction.BookingPeriod
             else -> LotteryAction.None
         }
     }

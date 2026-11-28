@@ -215,12 +215,6 @@ internal fun LotteryDetailsContent(
                 onClick = joinClick,
                 modifier = Modifier.testTag("lottery_join")
             )
-            is LotteryAction.JoinWaitlist -> JoinOrLeaveButton(
-                text = "Join waitlist",
-                enabled = !state.isWorking,
-                onClick = joinClick,
-                modifier = Modifier.testTag("lottery_join_waitlist")
-            )
             is LotteryAction.LeaveWaitlist -> {
                 Text(
                     text = "You're on the waitlist",
@@ -240,6 +234,12 @@ internal fun LotteryDetailsContent(
                 enabled = !state.isWorking,
                 onClick = { viewReservationClick(action.reservationId) },
                 modifier = Modifier.testTag("lottery_view_reservation")
+            )
+            is LotteryAction.BookingPeriod -> JoinOrLeaveButton(
+                text = "Booking period",
+                enabled = false,
+                onClick = {},
+                modifier = Modifier.testTag("lottery_booking_period")
             )
             is LotteryAction.None -> Text(
                 text = "This lottery isn't open right now",

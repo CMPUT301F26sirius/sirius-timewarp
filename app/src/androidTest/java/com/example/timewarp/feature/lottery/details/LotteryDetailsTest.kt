@@ -1,6 +1,7 @@
 package com.example.timewarp.feature.lottery.details
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -203,6 +204,22 @@ class LotteryDetailsTest {
         val reservation = runBlocking { reservationRepository.getReservations()?.singleOrNull() }
         assertEquals(LOTTERY_ID, reservation?.lotteryId)
         assertEquals("", reservation?.campsiteId)
+        scenario.close()
+    }
+
+    /*
+    * Entrants cannot join after registration closes; booking is for selected entrants.
+    */
+    @Test
+    fun bookingPeriod_doesNotAllowJoiningWaitlist() {
+        useClosedRegistrationLottery()
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        openLotteryDetails()
+        waitForTag("lottery_booking_period")
+        composeRule.onNodeWithTag("lottery_booking_period")
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        assertEquals(0, runBlocking { reservationRepository.getReservations().orEmpty().size })
         scenario.close()
     }
 
