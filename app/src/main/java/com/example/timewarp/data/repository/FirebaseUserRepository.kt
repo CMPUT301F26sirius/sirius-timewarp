@@ -152,6 +152,12 @@ class FirebaseUserRepository @Inject constructor(
         }
     }
 
+    /**
+     * Updates UserType of a user by a given userId
+     *
+     * @param userId ID of user to change type
+     * @param userType Type to change user to
+     */
     override suspend fun updateUserType(userId: String, userType: UserType) {
         firestore.collection("users")
             .document(userId)

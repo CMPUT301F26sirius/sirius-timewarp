@@ -110,6 +110,11 @@ class AccountViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Switch Current User's UserType
+     *
+     * @param userType Type to switch to
+     */
     fun switchUserType(userType: UserType) {
         val user = currentUser.value
         if (user == null) {
