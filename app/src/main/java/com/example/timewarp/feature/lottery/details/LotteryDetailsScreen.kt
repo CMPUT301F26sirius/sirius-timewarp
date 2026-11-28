@@ -116,6 +116,9 @@ fun LotteryDetailsScreen(
                     waitlistClick = {
                         navController.navigate(Screen.ViewWaitlist.createRoute(lotteryId))
                     },
+                    inviteClick = {
+                        navController.navigate(Screen.InviteLottery.createRoute(lotteryId))
+                    },
                 )
             }
         }
@@ -131,6 +134,7 @@ fun LotteryDetailsScreen(
  * @param viewReservationClick Open the user's reservation, given its ID
  * @param editClick Owner or editor tapped Edit lottery
  * @param waitlistClick Owner tapped View Waitlist
+ * @param inviteClick Owner tapped Invite editors
  * @param modifier applied to the outer column
  */
 @Composable
@@ -141,6 +145,7 @@ internal fun LotteryDetailsContent(
     viewReservationClick: (String) -> Unit,
     editClick: () -> Unit,
     waitlistClick: () -> Unit,
+    inviteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -269,6 +274,14 @@ internal fun LotteryDetailsContent(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("View Waitlist")
+            }
+            OutlinedButton(
+                onClick = inviteClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("lottery_invite_editors"),
+            ) {
+                Text("Invite editors")
             }
         }
     }
@@ -400,6 +413,7 @@ private fun LotteryDetailsPreview() {
             viewReservationClick = {},
             editClick = {},
             waitlistClick = {},
+            inviteClick = {},
         )
     }
 }
