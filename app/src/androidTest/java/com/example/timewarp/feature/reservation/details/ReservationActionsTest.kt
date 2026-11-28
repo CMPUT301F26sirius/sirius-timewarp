@@ -8,7 +8,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.timewarp.MainActivity
@@ -45,7 +46,8 @@ import javax.inject.Inject
 
 /**
  * Instrumented tests for the role-based buttons on Manage reservation:
- * Decline for the entrant (US 01.04.03) and Reject for the campsite owner or an admin (US 02.08.01).
+ * Decline and Message owner for the entrant
+ * Reject, Message entrant and Notify for the campsite owner or an admin
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -119,7 +121,7 @@ class ReservationActionsTest {
         (authRepository as FakeAuthRepository).setCurrentUserId(userId)
     }
 
-    // A won reservation only knows its lottery; the campsite is chosen when booking
+    // A won reservation only knows its lottery. The campsite is chosen when booking
     private fun addWonReservation() {
         val reservation = Reservation(
             reservationId = reservationId,
@@ -138,6 +140,17 @@ class ReservationActionsTest {
             lotteryId = lotteryId,
             userId = entrantId,
             campsiteId = campsiteId
+        )
+        (reservationRepository as FakeReservationRepository).addReservation(reservation)
+    }
+
+    // A reservation still on the lottery's waitlist
+    private fun addWaitlistedReservation() {
+        val reservation = Reservation(
+            reservationId = reservationId,
+            reservationState = ReservationState.Waitlisted,
+            lotteryId = lotteryId,
+            userId = entrantId
         )
         (reservationRepository as FakeReservationRepository).addReservation(reservation)
     }
@@ -177,7 +190,7 @@ class ReservationActionsTest {
         signInAs(entrantId)
         val scenario = openReservationDetails()
 
-        composeRule.onNodeWithTag("decline_reservation_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("decline_reservation_button").performClick()
         composeRule.onNodeWithTag("confirm_decline_button").performClick()
 
         // The state changes through the repository, where the auto-draw hooks in
@@ -211,7 +224,7 @@ class ReservationActionsTest {
         // Owner can't cancel someone else's booking, only reject it
         composeRule.onNodeWithTag("cancel_booking_button").assertDoesNotExist()
 
-        composeRule.onNodeWithTag("reject_reservation_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("reject_reservation_button").performClick()
         composeRule.onNodeWithTag("confirm_reject_button").performClick()
 
         composeRule.waitUntil(5_000) {
@@ -248,6 +261,103 @@ class ReservationActionsTest {
         composeRule.onNodeWithTag("cancel_booking_button").assertDoesNotExist()
         composeRule.onNodeWithTag("reject_reservation_button").assertDoesNotExist()
         composeRule.onNodeWithTag("decline_reservation_button").assertDoesNotExist()
+
+        scenario.close()
+    }
+
+    @Test
+    fun owner_wonReservation_seesMessageEntrant() {
+        addWonReservation()
+        signInAs(ownerId)
+        val scenario = openReservationDetails()
+
+        composeRule.onNodeWithTag("message_entrant_button").assertExists()
+        composeRule.onNodeWithTag("message_owner_button").assertDoesNotExist()
+
+        scenario.close()
+    }
+
+    @Test
+    fun entrant_tapsMessageOwner_opensDirectMessage() {
+        addWonReservation()
+        signInAs(entrantId)
+        val scenario = openReservationDetails()
+
+        composeRule.onNodeWithTag("message_owner_button").performClick()
+
+        // The direct message screen opens
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("PITCH/MESSAGES/DM").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        scenario.close()
+    }
+
+    @Test
+    fun bookedReservation_hasNoMessageButtons() {
+        addBookedReservation()
+        signInAs(ownerId)
+        val scenario = openReservationDetails()
+
+        // Messaging is only for won (Pending) reservations
+        composeRule.onNodeWithTag("message_entrant_button").assertDoesNotExist()
+
+        scenario.close()
+    }
+
+    @Test
+    fun owner_waitlistedReservation_seesNotifyOnly() {
+        addWaitlistedReservation()
+        signInAs(ownerId)
+        val scenario = openReservationDetails()
+
+        composeRule.onNodeWithTag("notify_entrant_button").assertExists()
+        composeRule.onNodeWithTag("message_entrant_button").assertDoesNotExist()
+        composeRule.onNodeWithTag("reject_reservation_button").assertDoesNotExist()
+
+        scenario.close()
+    }
+
+    @Test
+    fun entrant_waitlistedReservation_doesNotSeeNotify() {
+        addWaitlistedReservation()
+        signInAs(entrantId)
+        val scenario = openReservationDetails()
+
+        composeRule.onNodeWithTag("notify_entrant_button").assertDoesNotExist()
+
+        scenario.close()
+    }
+
+    @Test
+    fun owner_sendsNotification_savedFromOwnerToEntrant() {
+        addWaitlistedReservation()
+        signInAs(ownerId)
+        val scenario = openReservationDetails()
+
+        composeRule.onNodeWithTag("notify_entrant_button").performClick()
+        composeRule.onNodeWithTag("notify_text_field").performTextInput("Spots open up Friday")
+        composeRule.onNodeWithTag("send_notification_button").performClick()
+
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag("notification_sent").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val sent = runBlocking { notificationRepository.getOutgoingNotifications(ownerId) }
+        assertEquals(1, sent?.size)
+        assertEquals(entrantId, sent!![0].toUserId)
+        assertEquals("Spots open up Friday", sent[0].notification)
+
+        scenario.close()
+    }
+
+    @Test
+    fun admin_waitlistedReservation_seesNotify() {
+        addWaitlistedReservation()
+        signInAs(adminId)
+        val scenario = openReservationDetails()
+
+        composeRule.onNodeWithTag("notify_entrant_button").assertExists()
 
         scenario.close()
     }
