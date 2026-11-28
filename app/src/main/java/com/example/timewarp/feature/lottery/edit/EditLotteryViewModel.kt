@@ -11,6 +11,7 @@ import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.CampsiteRepository
 import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.domain.repository.RatingRepository
+import com.example.timewarp.domain.usecase.LotteryDrawPollerUseCase
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
 import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
 import com.example.timewarp.feature.lottery.create.CreateLotteryState
@@ -56,6 +57,7 @@ class EditLotteryViewModel @Inject constructor(
     private val campsiteRepository: CampsiteRepository,
     private val lotteryRepository: LotteryRepository,
     private val authRepository: AuthRepository,
+    private val lotteryDrawPoller: LotteryDrawPollerUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow<EditLotteryState>(EditLotteryState.Loading)
     val state: StateFlow<EditLotteryState> = _state.asStateFlow()
@@ -87,15 +89,22 @@ class EditLotteryViewModel @Inject constructor(
         val lottery = lotteryRepository.getLottery(lotteryId)
             ?: return EditLotteryState.Error("Lottery not found")
 
-        val ownedCampsites = campsiteRepository.getCampsites().orEmpty()
-            .filter { it.ownerUserId == userId }
+        val allCampsites = campsiteRepository.getCampsites().orEmpty()
+        val lotteryOwnerIds = allCampsites
+            .filter { it.campsiteId in lottery.campsiteIds }
+            .map { it.ownerUserId }
+            .toSet()
 
-        if (ownedCampsites.none {it.campsiteId in lottery.campsiteIds }) {
+        if (userId !in lottery.editorIds && userId !in lotteryOwnerIds) {
             return EditLotteryState.Error("You cannot edit this lottery")
         }
 
-        form.fillExistingFields(lottery, ownedCampsites)
-        return EditLotteryState.Content(lottery = lottery, campsites = ownedCampsites)
+        val selectableOwnerIds = lotteryOwnerIds + lottery.editorIds
+        val selectableCampsites = allCampsites
+            .filter { it.ownerUserId in selectableOwnerIds }
+
+        form.fillExistingFields(lottery, selectableCampsites)
+        return EditLotteryState.Content(lottery = lottery, campsites = selectableCampsites)
     }
     fun updateLotteryInDB(onSaved: () -> Unit) {
         val content = _state.value as? EditLotteryState.Content ?: return
@@ -108,9 +117,8 @@ class EditLotteryViewModel @Inject constructor(
         val selectedIds = form.selectedCampsites.map { it.campsiteId }
         val campsiteIds = (original.campsiteIds + selectedIds).distinct().filter { it in selectedIds}
 
-
+        saveError = null
         viewModelScope.launch {
-
             try {
                 lotteryRepository.editLottery(
                     lotteryId,
@@ -127,8 +135,16 @@ class EditLotteryViewModel @Inject constructor(
                 saveError = error.message ?: "Failed to save lottery"
                 return@launch
             }
+
+            try {
+                lotteryDrawPoller.pollLottery(lotteryId)
+            } catch (error: Exception) {
+                saveError = "Lottery saved, but its draw could not be checked: ${error.message ?: "Unknown error"}"
+                return@launch
+            }
+
+            onSaved()
         }
-        onSaved()
     }
 }
 
