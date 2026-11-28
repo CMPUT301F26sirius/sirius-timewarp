@@ -2,6 +2,7 @@ package com.example.timewarp.data.repository
 
 import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.model.User
+import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.UserRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
@@ -149,5 +150,12 @@ class FirebaseUserRepository @Inject constructor(
         awaitClose {
             listener.remove()
         }
+    }
+
+    override suspend fun updateUserType(userId: String, userType: UserType) {
+        firestore.collection("users")
+            .document(userId)
+            .update("userType", userType)
+            .await()
     }
 }

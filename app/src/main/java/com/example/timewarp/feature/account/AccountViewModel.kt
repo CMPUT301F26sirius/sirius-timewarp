@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.model.ReservationState
+import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.ProfileRepository
 import com.example.timewarp.domain.repository.ReservationRepository
@@ -44,6 +45,10 @@ class AccountViewModel @Inject constructor(
     private val _isUpdatingNotifications = MutableStateFlow(false)
 
     val isUpdatingNotifications: StateFlow<Boolean> = _isUpdatingNotifications.asStateFlow()
+
+    private val _isUpdatingType = MutableStateFlow(false)
+
+    val isUpdatingType: StateFlow<Boolean> = _isUpdatingType.asStateFlow()
 
     private val _isDeleting = MutableStateFlow(false)
 
@@ -95,49 +100,28 @@ class AccountViewModel @Inject constructor(
             } finally {
                 _isDeleting.value = false
             }
-
-            /*
-            try {
-                val reservations = reservationRepository.getReservations().orEmpty()
-                for (reservation in reservations){
-                    val isActive = reservation.reservationState == ReservationState.Waitlisted ||
-                            reservation.reservationState == ReservationState.Pending ||
-                            reservation.reservationState == ReservationState.Reserved
-
-                    if (reservation.userId == user.userId && isActive){
-                        reservationRepository.updateReservationState(
-                            reservation.reservationId,
-                            ReservationState.Canceled,
-                        )
-                    }
-                }
-
-                val oldProfile = profileRepository.getProfile(user.userId)
-                profileRepository.editProfile(
-                    user.userId,
-                    Profile(userId = user.userId, firstName = "No user found")
-                )
-
-                try {
-                    authRepository.deleteAccount()
-                } catch (e: Exception) {
-                    if (oldProfile != null) {
-                        profileRepository.editProfile(user.userId, oldProfile)
-                    }
-                    throw e
-                }
-
-                _state.value = AccountState.Deleted
-
-            } catch (e: Exception) {
-                _state.value = AccountState.Error("Uncable to delete your account. Please try again.")
-            } finally {
-                _isDeleting.value = false
-            }
-            */
-
         }
 
+        fun switchUserType(userType: UserType) {
+            val user = currentUser.value
+            if (user == null) {
+                _state.value = AccountState.Error("Unable to find the signed-in user")
+                return
+            }
+
+            viewModelScope.launch {
+                _isUpdatingType.value = true
+                try {
+                    userRepository.updateUserType(user.userId, userType)
+                    _state.value = AccountState.Idle
+                } catch (e: Exception) {
+                    _state.value = AccountState.Error("Unable to update User Type")
+                } finally {
+                    _isUpdatingType.value = false
+                }
+            }
+
+        }
     }
 
 }
