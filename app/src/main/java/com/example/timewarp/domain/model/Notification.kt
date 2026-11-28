@@ -11,7 +11,7 @@ package com.example.timewarp.domain.model
  * @property fromUserId - UUID of the sending user.
  * @property toUserId - UUID of the receiving user.
  */
-class Notification (
+data class Notification (
     val timestamp: Int = 0,
     val notificationId: String = "",
     val notification: String = "",
