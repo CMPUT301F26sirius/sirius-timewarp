@@ -30,20 +30,11 @@ class FirebaseNotificationRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Get Notifications sent by a given userId
+     *
+     * @param userId ID of user to get outgoing notifications for
      **/
     override suspend fun getOutgoingNotifications(userId: String): MutableList<Notification> {
-        val snapshot = firestore.collection("notification")
-            .whereEqualTo("toUserId",userId ).get().await()
-        return snapshot.documents
-            .mapNotNull { it.toObject(Notification::class.java)?.copy(notificationId = it.id) }
-            .toMutableList()
-    }
-
-    /**
-     * NEEDS_DOCUMENTATION
-     **/
-    override suspend fun getIncomingNotifications(userId: String): MutableList<Notification> {
         val snapshot = firestore.collection("notification")
             .whereEqualTo("fromUserId",userId ).get().await()
         return snapshot.documents
@@ -52,7 +43,21 @@ class FirebaseNotificationRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Get Notifications received by a given userId
+     *
+     * @param userId ID of user to get incoming notifications for
+     **/
+    override suspend fun getIncomingNotifications(userId: String): MutableList<Notification> {
+        val snapshot = firestore.collection("notification")
+            .whereEqualTo("toUserId",userId ).get().await()
+        return snapshot.documents
+            .mapNotNull { it.toObject(Notification::class.java)?.copy(notificationId = it.id) }
+            .toMutableList()
+    }
+
+    /**
+     * Get All Notifications
+     * 
      **/
     override suspend fun getNotifications(): MutableList<Notification> {
         val snapshot = firestore.collection("notification").get().await()
