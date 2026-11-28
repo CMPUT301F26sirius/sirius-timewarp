@@ -1,6 +1,8 @@
 package com.example.timewarp.feature.lottery.details
 
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -30,6 +32,7 @@ import com.example.timewarp.domain.repository.CampsiteRepository
 import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.domain.repository.ReservationRepository
 import com.example.timewarp.domain.repository.UserRepository
+import com.example.timewarp.ui.theme.TimewarpTheme
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.util.concurrent.TimeUnit
@@ -203,6 +206,28 @@ class LotteryDetailsTest {
         val reservation = runBlocking { reservationRepository.getReservations()?.singleOrNull() }
         assertEquals(LOTTERY_ID, reservation?.lotteryId)
         assertEquals("", reservation?.campsiteId)
+        scenario.close()
+    }
+
+    /*
+    * Entrants cannot join after registration closes; booking is for selected entrants.
+    */
+    @Test
+    fun bookingPeriod_doesNotAllowJoiningWaitlist() {
+        useClosedRegistrationLottery()
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        scenario.onActivity { activity ->
+            activity.setContent {
+                TimewarpTheme {
+                    LotteryDetailsScreen(lotteryId = LOTTERY_ID)
+                }
+            }
+        }
+        waitForTag("lottery_booking_period")
+        composeRule.onNodeWithTag("lottery_booking_period")
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        assertEquals(0, runBlocking { reservationRepository.getReservations().orEmpty().size })
         scenario.close()
     }
 
