@@ -116,6 +116,9 @@ fun LotteryDetailsScreen(
                     waitlistClick = {
                         navController.navigate(Screen.ViewWaitlist.createRoute(lotteryId))
                     },
+                    inviteClick = {
+                        navController.navigate(Screen.InviteLottery.createRoute(lotteryId))
+                    },
                 )
             }
         }
@@ -129,8 +132,9 @@ fun LotteryDetailsScreen(
  * @param joinClick Join the lottery or its waitlist
  * @param leaveClick Leave the waitlist, given the user's reservation ID
  * @param viewReservationClick Open the user's reservation, given its ID
- * @param editClick Owner tapped Edit lottery
+ * @param editClick Owner or editor tapped Edit lottery
  * @param waitlistClick Owner tapped View Waitlist
+ * @param inviteClick Owner tapped Invite editors
  * @param modifier applied to the outer column
  */
 @Composable
@@ -141,6 +145,7 @@ internal fun LotteryDetailsContent(
     viewReservationClick: (String) -> Unit,
     editClick: () -> Unit,
     waitlistClick: () -> Unit,
+    inviteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -253,19 +258,30 @@ internal fun LotteryDetailsContent(
             )
         }
 
-        // Owners only
-        if (state.isOwner) {
+        // Owners and lottery editors can edit; only owners can manage the waitlist.
+        if (state.canEditLottery) {
             OutlinedButton(
                 onClick = editClick,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Edit lottery")
             }
+        }
+
+        if (state.isOwner) {
             OutlinedButton(
                 onClick = waitlistClick,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("View Waitlist")
+            }
+            OutlinedButton(
+                onClick = inviteClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("lottery_invite_editors"),
+            ) {
+                Text("Invite editors")
             }
         }
     }
@@ -390,12 +406,14 @@ private fun LotteryDetailsPreview() {
                 ),
                 action = LotteryAction.LeaveWaitlist("r1"),
                 isOwner = true,
+                canEditLottery = true,
             ),
             joinClick = {},
             leaveClick = {},
             viewReservationClick = {},
             editClick = {},
             waitlistClick = {},
+            inviteClick = {},
         )
     }
 }
