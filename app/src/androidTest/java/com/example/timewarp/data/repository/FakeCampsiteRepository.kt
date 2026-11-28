@@ -90,4 +90,13 @@ class FakeCampsiteRepository @Inject constructor() : CampsiteRepository {
     fun clear() {
         campsites.value = emptyMap()
     }
+
+    /**
+     * This function removes a campsite. will show "Campsite not found"
+     *
+     * @param campsiteId id of the campsite document to remove
+     */
+    override suspend fun deleteCampsite(campsiteId: String) {
+        campsites.value = campsites.value - campsiteId
+    }
 }

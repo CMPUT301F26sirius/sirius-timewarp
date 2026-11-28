@@ -157,4 +157,14 @@ class FirebaseCampsiteRepository @Inject constructor(
             .toMutableList()
     }
 
+    /**
+     * This function deletes a campsite's firestore document
+     *
+     * @param campsiteId id of the campsite document to delete
+     */
+    override suspend fun deleteCampsite(campsiteId: String) {
+        firestore.collection("campsite").document(campsiteId)
+            .delete().await()
+    }
+
 }

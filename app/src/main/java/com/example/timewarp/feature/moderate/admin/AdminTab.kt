@@ -31,15 +31,8 @@ sealed interface AdminTab {
         override val key = "Messages"
     }
 
-    /*
-    * Admin tab for managing the notifications
-    */
-    data object Notifications: AdminTab {
-        override val label = "Notifications";
-        override val key = "Notifications"
-    }
 
     companion object {
-        val all: List<AdminTab> = listOf(Profiles, Images, Messages, Notifications)
+        val all: List<AdminTab> = listOf(Profiles, Images, Messages)
     }
 }

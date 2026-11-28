@@ -82,4 +82,8 @@ class MockCampsiteRepository @Inject constructor(): CampsiteRepository {
      */
     override suspend fun filterCampsites(filter: CampsiteFilter): MutableList<Campsite>? =
         getCampsites().orEmpty().filter { filter.matches(it) }.toMutableList()
+
+    override suspend fun deleteCampsite(campsiteId: String) {
+        TODO("Not yet implemented")
+    }
 }
