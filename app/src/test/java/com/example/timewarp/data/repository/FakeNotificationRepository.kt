@@ -2,6 +2,7 @@ package com.example.timewarp.data.repository
 
 import com.example.timewarp.domain.model.Notification
 import com.example.timewarp.domain.repository.NotificationRepository
+import com.example.timewarp.domain.repository.UserRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -11,7 +12,9 @@ import javax.inject.Singleton
  * Stores notifications in memory instead of Firestore.
  **/
 @Singleton
-class FakeNotificationRepository @Inject constructor() : NotificationRepository {
+class FakeNotificationRepository @Inject constructor(
+    private val userRepository: UserRepository? = null
+) : NotificationRepository {
     private val notifications = mutableListOf<Notification>()
 
     /**
@@ -66,6 +69,10 @@ class FakeNotificationRepository @Inject constructor() : NotificationRepository 
      * @param notification notification to store.
      **/
     override suspend fun sendNotification(notification: Notification) {
+         if (userRepository?.getUser(notification.toUserId)?.notificationsEnabled == false) {
+             return
+         }
+
         if (notification.notificationId.isNotEmpty()) {
             val existingIndex = notifications.indexOfFirst {
                 it.notificationId == notification.notificationId
