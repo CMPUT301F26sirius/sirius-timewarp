@@ -294,13 +294,28 @@ class ReservationActionsTest {
     }
 
     @Test
-    fun bookedReservation_hasNoMessageButtons() {
+    fun entrant_bookedReservation_canMessageOwner() {
+        addBookedReservation()
+        signInAs(entrantId)
+        val scenario = openReservationDetails()
+
+        composeRule.onNodeWithTag("message_owner_button").assertExists()
+        composeRule.onNodeWithTag("message_owner_button").performClick()
+
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("PITCH/MESSAGES/DM").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        scenario.close()
+    }
+
+    @Test
+    fun owner_bookedReservation_canMessageEntrant() {
         addBookedReservation()
         signInAs(ownerId)
         val scenario = openReservationDetails()
 
-        // Messaging is only for won (Pending) reservations
-        composeRule.onNodeWithTag("message_entrant_button").assertDoesNotExist()
+        composeRule.onNodeWithTag("message_entrant_button").assertExists()
 
         scenario.close()
     }
