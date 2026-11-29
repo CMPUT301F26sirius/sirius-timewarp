@@ -108,6 +108,7 @@ fun CampsiteDetailsScreen(
                     val campsiteImage = currentState.campsiteImage?.takeIf {
                         it.imageId.isNotBlank() && it.url.isNotBlank()
                     }
+                    var showRemoveCampsite by remember { mutableStateOf(false) }
 
                     Column(
                         modifier = Modifier
@@ -255,6 +256,45 @@ fun CampsiteDetailsScreen(
                                         .testTag("view_booked_dates_button")
                                 )
                             }
+                        }
+
+                        if (currentState.isAdmin) {
+                            BaseButton(
+                                onClick = {showRemoveCampsite = true},
+                                text = "Remove Campsite",
+                                modifier = Modifier.fillMaxWidth().testTag("remove_campsite_button")
+                            )
+                        }
+
+                        if (showRemoveCampsite) {
+                            AlertDialog(
+                                onDismissRequest = {showRemoveCampsite = false},
+                                title = {Text("Are you sure")},
+                                text = {
+                                    Text(
+                                        "This will cancel active reservations and will delete" +
+                                                "the campsite, its lotteries, reservations, ratings and images permanently"
+                                    )
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            showRemoveCampsite = false
+                                            viewModel.onRemoveCampsite { navController.popBackStack() }
+                                        },
+                                        modifier = Modifier.testTag("confirm_remove_campsite")
+                                    ) {
+                                        Text("Remove")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(
+                                        onClick = {showRemoveCampsite = false}
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
                         }
                     }
 
