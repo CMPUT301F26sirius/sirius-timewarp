@@ -8,6 +8,7 @@ import com.example.timewarp.domain.repository.ProfileRepository
 import com.example.timewarp.domain.repository.UserRepository
 import com.example.timewarp.domain.usecase.DeleteUserProfileUseCase
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
+import com.example.timewarp.domain.usecase.RemoveCampsiteOwnerUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -58,13 +59,15 @@ data class AdminProfilesState(
  * @property userRepository used to get the user accounts
  * @property observeCurrentUserUseCase checks current authenticated user
  * @property deleteUserProfileUseCase profile deletion
+ * @property removeCampsiteOwnerUseCase
  */
 @HiltViewModel
 class AdminProfilesViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val userRepository: UserRepository,
     private val observeCurrentUserUseCase: ObserveCurrentUserUseCase,
-    private val deleteUserProfileUseCase: DeleteUserProfileUseCase
+    private val deleteUserProfileUseCase: DeleteUserProfileUseCase,
+    private val removeCampsiteOwnerUseCase: RemoveCampsiteOwnerUseCase
 ) : ViewModel() {
 
     // State
@@ -143,9 +146,11 @@ class AdminProfilesViewModel @Inject constructor(
         val current = state.value
         if(!current.isAdmin || userId == current.currentUserId)
             return
+        val isOwner = current.items.firstOrNull() {it.userId == userId} ?.userType == UserType.CampsiteOwner
         viewModelScope.launch {
             try {
-                deleteUserProfileUseCase(userId)
+                if (isOwner) removeCampsiteOwnerUseCase(userId)
+                else deleteUserProfileUseCase(userId)
             } catch (e: Exception) {
                 _state.update { it.copy(error = "Could Not Remove Profile") }
             }

@@ -48,4 +48,9 @@ interface CampsiteRepository {
      * @return campsites matching [filter], or `null` when no result is available.
      */
     suspend fun filterCampsites(filter: CampsiteFilter): MutableList<Campsite>?
+
+    /**
+     * @return campsiteId identifier of the campsite to delete
+     */
+    suspend fun deleteCampsite(campsiteId: String)
 }

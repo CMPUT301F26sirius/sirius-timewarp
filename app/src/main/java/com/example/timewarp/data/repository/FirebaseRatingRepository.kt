@@ -37,7 +37,13 @@ class FirebaseRatingRepository @Inject constructor(
      * NEEDS_DOCUMENTATION
      */
     override suspend fun getCampsiteRatings(campsiteId: String): MutableList<Rating>? {
-        TODO("Not yet implemented")
+        val snapshot = firestore.collection("rating")
+            .whereEqualTo("campsiteId", campsiteId).get().await()
+
+        return snapshot.documents.mapNotNull {
+            it.toObject(Rating::class.java)?.copy(ratingId = it.id)
+        }
+            .toMutableList()
     }
 
     /**

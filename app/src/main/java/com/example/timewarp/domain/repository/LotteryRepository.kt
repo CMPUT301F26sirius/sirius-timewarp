@@ -34,4 +34,9 @@ interface LotteryRepository {
      * @return a flow emitting lotteries associated with the campsite.
      */
     fun observeCampsiteLotteries(campsiteId: String): Flow<List<Lottery>>
+
+    /**
+     * @return lotteryId identifier of the lottery to delete
+     */
+    suspend fun deleteLottery(lotteryId: String)
 }

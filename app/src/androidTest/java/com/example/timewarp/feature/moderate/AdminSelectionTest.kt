@@ -18,7 +18,6 @@ import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.UserRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import okhttp3.internal.wait
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -88,24 +87,12 @@ class AdminSelectionTest {
         singIn_as("admin_user", UserType.Admin)
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         openModerate()
-        listOf("Profiles", "Images", "Notifications", "Messages").forEach {
+        listOf("Profiles", "Images", "Messages").forEach {
             composeRule.onNodeWithTag("admin_tab_$it").assertIsDisplayed()
         }
         scenario.close()
     }
 
-    /*
-    * Will check the Notifications tab and what is inside
-    */
-    @Test
-    fun admin_notificationsTab() {
-        singIn_as("admin_user", UserType.Admin)
-        val scenario = ActivityScenario.launch(MainActivity::class.java)
-        openModerate()
-        composeRule.onNodeWithTag("admin_tab_Notifications").performClick()
-        composeRule.onNodeWithText("Notifications: Coming Soon", ignoreCase = true).assertIsDisplayed()
-        scenario.close()
-    }
 
     /*
     * Will check the Messages tab and its empty state

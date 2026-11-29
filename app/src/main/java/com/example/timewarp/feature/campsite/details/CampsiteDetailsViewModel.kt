@@ -1,6 +1,5 @@
 package com.example.timewarp.feature.campsite.details
 
-import android.R.attr.rating
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timewarp.domain.model.Campsite
@@ -15,12 +14,15 @@ import com.example.timewarp.domain.repository.CampsiteRepository
 import com.example.timewarp.domain.repository.ImageRepository
 import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.domain.repository.RatingRepository
+import com.example.timewarp.domain.usecase.DeleteCampsiteUseCase
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
 import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
+import com.example.timewarp.domain.usecase.RemoveCampsiteOwnerUseCase
 import com.example.timewarp.feature.startup.StartupScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -84,7 +87,9 @@ class CampsiteDetailsViewModel @Inject constructor(
     private val lotteryRepository: LotteryRepository,
     private val authRepository: AuthRepository,
     private val observeUserProfile: ObserveUserProfileUseCase,
-    private val observeCurrentUser: ObserveCurrentUserUseCase
+    private val observeCurrentUser: ObserveCurrentUserUseCase,
+    private val deleteCampsite: DeleteCampsiteUseCase,
+    private val removeCampsiteOwner: RemoveCampsiteOwnerUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow<CampsiteDetailsState>(CampsiteDetailsState.Loading)
     val state: StateFlow<CampsiteDetailsState> = _state.asStateFlow()
@@ -203,6 +208,41 @@ class CampsiteDetailsViewModel @Inject constructor(
         if (!content.isAdmin) return
         viewModelScope.launch {
             ratingRepository.createRating(rating.copy(review = ""))
+        }
+    }
+
+    /**
+     * This function will let an admin remove the campsite
+     *
+     * @param onDone called after the campsite is deleted
+     */
+    fun onRemoveCampsite(onDone: () -> Unit) {
+        val content = _state.value as? CampsiteDetailsState.Content?: return
+        if (!content.isAdmin) return
+        val campsite = content.campsite
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                deleteCampsite(campsite)
+            }
+            onDone()
+        }
+    }
+
+    /**
+     * This function will let an admin remove the campsite owner
+     *
+     * @param onDone called after the campsite is deleted
+     */
+    fun onRemoveCampsiteOwner(onDone: () -> Unit) {
+        val content = _state.value as? CampsiteDetailsState.Content?: return
+        if (!content.isAdmin) return
+        val ownerId = content.campsite.ownerUserId
+        if (ownerId.isBlank() || ownerId == content.currentUser?.userId) return
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                removeCampsiteOwner(ownerId)
+            }
+            onDone()
         }
     }
 }

@@ -59,6 +59,7 @@ import androidx.compose.runtime.setValue
 import com.example.timewarp.domain.model.Rating
 import java.util.concurrent.TimeUnit
 import com.example.timewarp.core.util.formatPrice
+import com.example.timewarp.ui.component.BaseButtonType
 
 
 /**
@@ -108,6 +109,8 @@ fun CampsiteDetailsScreen(
                     val campsiteImage = currentState.campsiteImage?.takeIf {
                         it.imageId.isNotBlank() && it.url.isNotBlank()
                     }
+                    var showRemoveCampsite by remember { mutableStateOf(false) }
+                    var showRemoveOwner by remember { mutableStateOf(false) }
 
                     Column(
                         modifier = Modifier
@@ -255,6 +258,93 @@ fun CampsiteDetailsScreen(
                                         .testTag("view_booked_dates_button")
                                 )
                             }
+                        }
+
+                        // Only show the remove campsite button for admin
+                        if (currentState.isAdmin) {
+                            BaseButton(
+                                type = BaseButtonType.Critical,
+                                onClick = {showRemoveCampsite = true},
+                                text = "Remove Campsite",
+                                modifier = Modifier.fillMaxWidth().testTag("remove_campsite_button"),
+
+                            )
+
+                            BaseButton(
+                                type = BaseButtonType.Critical,
+                                onClick = {showRemoveOwner = true},
+                                text = "Remove Campsite Owner",
+                                modifier = Modifier.fillMaxWidth().testTag("remove_owner_button"),
+
+                                )
+
+                        }
+
+                        // Asks admin if they are sure if they wanna delete the campsite
+                        if (showRemoveCampsite) {
+                            AlertDialog(
+                                onDismissRequest = {showRemoveCampsite = false},
+                                title = {Text("Are you sure")},
+                                text = {
+                                    Text(
+                                        "This will cancel active reservations and will delete" +
+                                                "the campsite, its lotteries, reservations, ratings and images permanently"
+                                    )
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            showRemoveCampsite = false
+                                            viewModel.onRemoveCampsite { navController.popBackStack() }
+                                        },
+                                        modifier = Modifier.testTag("confirm_remove_campsite")
+                                    ) {
+                                        Text("Remove")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(
+                                        onClick = {showRemoveCampsite = false}
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
+                        }
+
+                        if (showRemoveOwner) {
+                            val ownerLabel = currentState.ownerProfile
+                                ?.let { "${it.firstName} ${it.lastName}".trim() }
+                                ?.takeIf { it.isNotBlank() } ?: "this owner"
+                            AlertDialog(
+                                onDismissRequest = {showRemoveOwner = false},
+                                title = {Text("Remove $ownerLabel?")},
+                                text = {
+                                    Text(
+                                        "This deletes the owner's profile and All of their campsites," +
+                                                "with their lotteries, reservations and rating. This action cannot be undone."
+                                    )
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            showRemoveOwner = false
+                                            viewModel.onRemoveCampsiteOwner { navController.popBackStack() }
+                                        },
+                                        modifier = Modifier.testTag("confirm_remove_owner")
+                                    ) {
+                                        Text("Remove")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(
+                                        onClick = {showRemoveOwner = false},
+                                        modifier = Modifier.testTag("cancel_remove_owner")
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
                         }
                     }
 

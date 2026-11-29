@@ -90,4 +90,14 @@ class FirebaseLotteryRepository @Inject constructor(
             listener.remove()
         }
     }
+
+    /**
+     * This function deletes a campsite's firestore document
+     *
+     * @param lotteryId id of the lottery document to delete
+     */
+    override suspend fun deleteLottery(lotteryId: String) {
+        firestore.collection("lottery").document(lotteryId)
+            .delete().await()
+    }
 }

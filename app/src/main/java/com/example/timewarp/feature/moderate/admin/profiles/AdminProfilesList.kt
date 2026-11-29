@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.feature.moderate.admin.AdminBrowseList
 import com.example.timewarp.ui.theme.PitchForest
 
@@ -126,11 +127,18 @@ fun AdminProfileList(
                     if (
                         item.userId != state.currentUserId
                     ) {
+                        val isOwner = item.userType == UserType.CampsiteOwner
                         TextButton(
                             onClick = { toDelete = item },
-                            modifier = Modifier.testTag("admin_delete_profile_${item.userId}")
+                            modifier = Modifier.testTag(
+                                if (isOwner) "remove_owner_button"
+                                else "admin_delete_profile_${item.userId}"
+                            )
                         ) {
-                            Text("Delete Account")
+                            Text(
+                                if (isOwner) "Remove Campsite Owner"
+                                else "Delete Account"
+                            )
                         }
                     }
                 }
@@ -154,7 +162,11 @@ fun AdminProfileList(
             onDismissRequest = { toDelete = null },
             title = { Text("Delete this account?") },
             text = {
-                Text("Active reservations will be cancelled")
+                Text(
+                    if (item.userType == UserType.CampsiteOwner)
+                        "This will also delete all of their campsites, lotteries and reservations."
+                    else "Active reservations will be cancelled"
+                )
             },
             confirmButton = {
                 TextButton(

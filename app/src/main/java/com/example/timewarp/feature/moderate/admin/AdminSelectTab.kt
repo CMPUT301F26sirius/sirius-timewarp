@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.timewarp.feature.moderate.admin.images.AdminImagesList
 import com.example.timewarp.feature.moderate.admin.messages.AdminMessagesScreen
-import com.example.timewarp.feature.moderate.admin.notifications.AdminNotificationSection
 import com.example.timewarp.feature.moderate.admin.profiles.AdminProfileList
 import com.example.timewarp.ui.theme.PitchForest
 
@@ -48,9 +48,8 @@ fun AdminSelectTab(
         modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        ScrollableTabRow(
+        TabRow(
             selectedTabIndex = index,
-            edgePadding = 4.dp,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             indicator = {},
             divider = {},
@@ -85,7 +84,6 @@ fun AdminSelectTab(
             AdminTab.Profiles -> AdminProfileList()
             AdminTab.Images -> AdminImagesList()
             AdminTab.Messages -> AdminMessagesScreen()
-            AdminTab.Notifications -> AdminNotificationSection()
         }
     }
 }
