@@ -31,6 +31,7 @@ import com.example.timewarp.core.util.DayFormatter
 import com.example.timewarp.data.repository.FakeAuthRepository
 import com.example.timewarp.data.repository.FakeCampsiteRepository
 import com.example.timewarp.data.repository.FakeLotteryRepository
+import com.example.timewarp.data.repository.FakeNotificationRepository
 import com.example.timewarp.data.repository.FakeReservationRepository
 import com.example.timewarp.data.repository.FakeUserRepository
 import com.example.timewarp.domain.model.Campsite
@@ -43,6 +44,7 @@ import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.CampsiteRepository
 import com.example.timewarp.domain.repository.LotteryRepository
+import com.example.timewarp.domain.repository.NotificationRepository
 import com.example.timewarp.domain.repository.ReservationRepository
 import com.example.timewarp.domain.repository.UserRepository
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -90,6 +92,9 @@ class EditLotteryTest {
     @Inject
     lateinit var reservationRepository: ReservationRepository
 
+    @Inject
+    lateinit var notificationRepository: NotificationRepository
+
     private val ownerId = "lottery-owner"
     private val editorId = "lottery-editor"
     private val lotteryId = "lottery-1"
@@ -102,6 +107,7 @@ class EditLotteryTest {
     fun setUp() {
         hiltRule.inject()
         (authRepository as FakeAuthRepository).setCurrentUserId(ownerId)
+        (userRepository as FakeUserRepository).clear()
         (userRepository as FakeUserRepository).addUser(
             User(userId = ownerId, userType = UserType.CampsiteOwner)
         )
@@ -110,6 +116,7 @@ class EditLotteryTest {
         )
         (lotteryRepository as FakeLotteryRepository).clear()
         (reservationRepository as FakeReservationRepository).clear()
+        (notificationRepository as FakeNotificationRepository).clear()
         val campRepository = campsiteRepository as FakeCampsiteRepository
         val lottRepository = lotteryRepository as FakeLotteryRepository
         campRepository.clear()
@@ -207,6 +214,17 @@ class EditLotteryTest {
     @Test
     fun editLottery_pastRegistrationPeriodDrawsConfiguredWinnerCount() {
         val reservations = reservationRepository as FakeReservationRepository
+        val users = userRepository as FakeUserRepository
+        val entrantIds = (0 until 5).map { "entrant-$it" }
+        entrantIds.forEachIndexed { index, entrantId ->
+            users.addUser(
+                User(
+                    userId = entrantId,
+                    userType = UserType.Entrant,
+                    notificationsEnabled = index != 0,
+                )
+            )
+        }
         val originalLottery = runBlocking { lotteryRepository.getLottery(lotteryId) }!!
         assertTrue(originalLottery.registrationPeriod.end >= today)
         repeat(5) { index ->
@@ -245,6 +263,26 @@ class EditLotteryTest {
         val drawnReservations = runBlocking { reservations.getReservations().orEmpty() }
         assertEquals(3, drawnReservations.count { it.reservationState == ReservationState.Pending })
         assertEquals(2, drawnReservations.count { it.reservationState == ReservationState.Waitlisted })
+
+        composeRule.waitUntil(5_000) {
+            runBlocking { notificationRepository.getNotifications().orEmpty().size == 4 }
+        }
+        drawnReservations.forEach { reservation ->
+            val received = runBlocking {
+                notificationRepository.getIncomingNotifications(reservation.userId).orEmpty()
+            }
+            if (reservation.userId == entrantIds.first()) {
+                assertTrue(received.isEmpty())
+            } else {
+                assertEquals(1, received.size)
+                val expectedMessage = if (reservation.reservationState == ReservationState.Pending) {
+                    "You won a lottery"
+                } else {
+                    "You were not selected"
+                }
+                assertTrue(received.single().notification.contains(expectedMessage))
+            }
+        }
     }
 
     /*
