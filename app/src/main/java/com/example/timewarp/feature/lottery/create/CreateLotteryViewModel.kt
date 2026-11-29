@@ -79,23 +79,14 @@ class CreateLotteryViewModel @Inject constructor(
     // Current launched job
     private var observationJob: Job? = null
 
-    init {
-        lotteryCreation()
-    }
 
     // Observes the supplied campsite id. Called by screen when changed.
-    fun observe(lotteryId: String) {
+    fun observe(campsiteId: String) {
         // Cancel old launch
         observationJob?.cancel()
 
         // Start new launch
         observationJob = viewModelScope.launch {
-            _state.value = CreateLotteryState.Loading
-        }
-    }
-
-    private fun lotteryCreation() {
-        viewModelScope.launch {
             _state.value = CreateLotteryState.Loading
 
             observeCurrentUser()
@@ -116,15 +107,15 @@ class CreateLotteryViewModel @Inject constructor(
                 }
                 .collect { newState ->
                     if (newState is CreateLotteryState.Content) {
-                        form.selectedCampsites = newState.campsites.filter { it in form.selectedCampsites }
+                        form.selectedCampsites = newState.campsites.filter { it in form.selectedCampsites || it.campsiteId == campsiteId }
+
                     }
                     _state.value = newState
                 }
         }
+
+
     }
-
-
-
 
     fun createLotteryInDB(onCreated: () -> Unit) {
         val content = _state.value as? CreateLotteryState.Content ?: return

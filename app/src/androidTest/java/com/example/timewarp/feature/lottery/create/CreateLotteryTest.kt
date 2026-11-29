@@ -186,7 +186,12 @@ class CreateLotteryTest() {
     }
 
 
-
+    @Test
+    fun createLotteryViaCampsite_VerifyAutoSelect() {
+        openCreateLotteryViaCampsite()
+        composeRule.onNodeWithText("Crimson Lake").assertIsOn()
+        composeRule.onNodeWithText("Emerald Lake").assertIsOff()
+    }
 
 
     /*
@@ -198,6 +203,15 @@ class CreateLotteryTest() {
         composeRule.onNodeWithText("Lotteries").performClick()
         waitForText("Create lottery")
         composeRule.onNodeWithText("Create lottery").performClick()
+        waitForText("PITCH/LOTTERY/CREATE")
+    }
+
+    private fun openCreateLotteryViaCampsite() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        waitForText("Crimson Lake")
+        composeRule.onNodeWithText("Crimson Lake").performClick()
+        waitForText("Create lottery")
+        composeRule.onNodeWithText("Create lottery").performScrollTo().performClick()
         waitForText("PITCH/LOTTERY/CREATE")
     }
 
