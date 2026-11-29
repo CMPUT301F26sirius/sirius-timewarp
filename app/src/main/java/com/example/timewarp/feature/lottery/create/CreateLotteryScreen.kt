@@ -133,6 +133,7 @@ fun CreateLotteryScreen(
                     LotteryForm(
                         form = viewModel.form,
                         campsites = currentState.campsites,
+                        isEditing = false,
                         onSubmit = { viewModel.createLotteryInDB { navController.popBackStack() }},
                         submitError = viewModel.createError,
                     )

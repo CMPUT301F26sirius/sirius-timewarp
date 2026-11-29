@@ -174,6 +174,7 @@ class EditLotteryTest {
     fun continueButton_isEnabledOnlyWhenCampsiteSelected() {
         openEditLottery()
         waitForText("Crimson Lake")
+        composeRule.onNodeWithTag("lottery_details_button").assertTextContains("Edit Lottery")
         composeRule.onNodeWithTag("lottery_details_button").assertIsEnabled()
         waitForButton("lottery_details_button", enabled = true)
         composeRule.onNodeWithText("Crimson Lake").assertIsOn()
@@ -187,6 +188,7 @@ class EditLotteryTest {
     fun editLottery_AllValidEntries_saveLotterytoRepository() {
         openEditLottery()
         fillCampsitesGoToDetails("Emerald Lake")
+        composeRule.onNodeWithTag("lottery_create_button").assertTextContains("Edit Lottery")
 
         pickDates("registration_picker", 10, 12)
         pickDates("booking_picker", 15, 18)
@@ -208,7 +210,7 @@ class EditLotteryTest {
         assertEquals(3, lottery.bookingPeriod.end - lottery.bookingPeriod.start)
 
         waitForText("Crimson Lake Lottery")
-        composeRule.onNodeWithText("Complete Lottery Creation").assertDoesNotExist()
+        composeRule.onNodeWithText("Complete Lottery Editing").assertDoesNotExist()
     }
 
     @Test
@@ -309,7 +311,7 @@ class EditLotteryTest {
         campsiteNames.forEach { composeRule.onNodeWithText(it).performClick() }
         waitForButton("lottery_details_button", enabled = true)
         composeRule.onNodeWithTag("lottery_details_button").performClick()
-        waitForText("Complete Lottery Creation")
+        waitForText("Complete Lottery Editing")
     }
 
     /*
