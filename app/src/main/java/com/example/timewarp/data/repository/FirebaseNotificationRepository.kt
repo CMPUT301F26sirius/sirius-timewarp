@@ -2,6 +2,7 @@ package com.example.timewarp.data.repository
 
 import com.example.timewarp.domain.model.Notification
 import com.example.timewarp.domain.repository.NotificationRepository
+import com.example.timewarp.domain.repository.UserRepository
 import com.google.firebase.firestore.FirebaseFirestore
 
 import kotlinx.coroutines.tasks.await
@@ -17,7 +18,8 @@ import javax.inject.Singleton
  **/
 @Singleton
 class FirebaseNotificationRepository @Inject constructor(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val userRepository: UserRepository
 ) : NotificationRepository {
     /**
      * NEEDS_DOCUMENTATION
@@ -73,6 +75,10 @@ class FirebaseNotificationRepository @Inject constructor(
      * @param notification notification to save.
      **/
     override suspend fun sendNotification(notification: Notification) {
+         if (userRepository.getUser(notification.toUserId)?.notificationsEnabled == false) {
+            return
+        }
+
         if (notification.notificationId.isEmpty()) {
             firestore.collection("notification")
                 .add(notification)

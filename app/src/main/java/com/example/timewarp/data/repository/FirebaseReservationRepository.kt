@@ -4,6 +4,7 @@ import com.example.timewarp.domain.model.Notification
 import com.example.timewarp.domain.model.Lottery
 import com.example.timewarp.domain.model.Reservation
 import com.example.timewarp.domain.model.ReservationState
+import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.repository.ReservationRepository
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -152,6 +153,7 @@ class FirebaseReservationRepository @Inject constructor(
         // Get references
         val reservationReference = firestore.collection("reservation").document(reservationId)
         val notificationReference = firestore.collection("notification").document(promoteNotification.notificationId)
+        val userReference = firestore.collection("users").document(promoteNotification.toUserId)
 
         // A missing counter is initialized outside the transaction because Firestore's
         // Android transaction API supports document reads, not query reads.
@@ -180,10 +182,16 @@ class FirebaseReservationRepository @Inject constructor(
                 return@runTransaction false
             }
 
+            val shouldSendNotification = transaction.get(userReference)
+                .toObject(User::class.java)
+                ?.notificationsEnabled != false
+
             // Commit
             transaction.update(reservationReference, "reservationState", ReservationState.Pending.name)
             transaction.update(lotteryReference, "activeWinnerCount", activeWinnerCount + 1)
-            transaction.set(notificationReference, promoteNotification)
+            if (shouldSendNotification) {
+                transaction.set(notificationReference, promoteNotification)
+            }
             true
         }.await()
         if (promotionResult != null) return promotionResult

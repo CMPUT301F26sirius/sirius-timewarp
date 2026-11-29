@@ -59,6 +59,7 @@ import kotlin.floorDiv
 fun LotteryForm(
     form: LotteryFormState,
     campsites: List<Campsite>,
+    isEditing: Boolean,
     onSubmit: () -> Unit,
     submitError: String?,
     modifier: Modifier = Modifier,
@@ -79,11 +80,13 @@ fun LotteryForm(
             onContinue = {
                 if (form.selectedCampsites.isNotEmpty()) form.step = LotteryFormStep.Details
             },
+            isEditing = isEditing,
             modifier = modifier,
         )
 
         LotteryFormStep.Details -> DetailsStep(
             form,
+            isEditing = isEditing,
             submitError = submitError,
             canSubmit = form.isValid,
             onSubmit = onSubmit,
@@ -99,6 +102,7 @@ private fun CampsiteStep(
     selectedCampsites: List<Campsite>,
     onToggleCampsite: (campsite: Campsite) -> Unit,
     onContinue: () -> Unit,
+    isEditing: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -113,6 +117,7 @@ private fun CampsiteStep(
             )
         }
         LotteryFormDetailsButton(
+            isEditing = isEditing,
             enabled = selectedCampsites.isNotEmpty(),
             onClick = onContinue,
         )
@@ -122,6 +127,7 @@ private fun CampsiteStep(
 @Composable
 private fun DetailsStep(
     form: LotteryFormState,
+    isEditing: Boolean,
     submitError: String?,
     canSubmit: Boolean,
     onSubmit: () -> Unit,
@@ -145,7 +151,7 @@ private fun DetailsStep(
                 )
             }
             Text(
-                text = "Complete Lottery Creation",
+                text = if (isEditing) "Complete Lottery Editing" else "Complete Lottery Creation",
                 style = MaterialTheme.typography.titleLarge
             )
         }
@@ -182,6 +188,7 @@ private fun DetailsStep(
         }
 
         LotteryFormConfirmationButton(
+            isEditing = isEditing,
             enabled = canSubmit,
             onClick = onSubmit,
         )
@@ -277,12 +284,13 @@ private fun CampsiteCard (
  */
 @Composable
 private fun LotteryFormDetailsButton (
+    isEditing: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BaseButton(
-        text = "Create Lottery",
+        text = if (isEditing) "Edit Lottery" else "Create Lottery",
         enabled = enabled,
         onClick = onClick,
         modifier = modifier.fillMaxWidth()
@@ -298,12 +306,13 @@ private fun LotteryFormDetailsButton (
  */
 @Composable
 private fun LotteryFormConfirmationButton(
+    isEditing: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BaseButton(
-        text = "Create Lottery",
+        text = if (isEditing) "Edit Lottery" else "Create Lottery",
         enabled = enabled,
         onClick = onClick,
         modifier = modifier.fillMaxWidth()

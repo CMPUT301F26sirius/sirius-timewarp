@@ -77,6 +77,7 @@ fun EditLotteryScreen(
                     LotteryForm(
                         form = viewModel.form,
                         campsites = currentState.campsites,
+                        isEditing = true,
                         onSubmit = { viewModel.updateLotteryInDB { navController.popBackStack() }},
                         submitError = viewModel.saveError,
                     )
