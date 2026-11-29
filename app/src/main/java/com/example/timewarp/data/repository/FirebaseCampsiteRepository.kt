@@ -115,7 +115,10 @@ class FirebaseCampsiteRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * responsible for live updates by constantly emitting the firestore whenever
+     * it changes.
+     *
+     * @param campsiteId Id of campsite
      */
     override fun observeCampsite(campsiteId: String): Flow<Campsite?> = callbackFlow {
         val listener = firestore.collection("campsite")

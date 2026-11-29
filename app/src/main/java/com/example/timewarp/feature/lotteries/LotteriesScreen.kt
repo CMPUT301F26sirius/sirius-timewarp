@@ -240,7 +240,6 @@ private fun LotteryCard(
                 .height(180.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
-            // TODO: replace with the campsite photo once the team decides how images are handled.
             Icon(
                 imageVector = Icons.Outlined.Landscape,
                 contentDescription = null,
