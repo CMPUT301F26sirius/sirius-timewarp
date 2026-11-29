@@ -13,10 +13,12 @@ import com.example.timewarp.MainActivity
 import com.example.timewarp.data.repository.FakeAuthRepository
 import com.example.timewarp.data.repository.FakeCampsiteRepository
 import com.example.timewarp.data.repository.FakeLotteryRepository
+import com.example.timewarp.data.repository.FakeProfileRepository
 import com.example.timewarp.data.repository.FakeRatingRepository
 import com.example.timewarp.data.repository.FakeUserRepository
 import com.example.timewarp.domain.model.Campsite
 import com.example.timewarp.domain.model.Lottery
+import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.model.Rating
 import com.example.timewarp.domain.model.Reservation
 import com.example.timewarp.domain.model.ReservationState
@@ -24,6 +26,7 @@ import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.LotteryRepository
+import com.example.timewarp.domain.repository.ProfileRepository
 import com.example.timewarp.domain.repository.RatingRepository
 import com.example.timewarp.domain.repository.ReservationRepository
 import com.example.timewarp.domain.repository.UserRepository
@@ -66,6 +69,9 @@ class AdminRemoveCampsiteTest {
     @Inject
     lateinit var reservationRepository: ReservationRepository
 
+    @Inject
+    lateinit var profileRepository: ProfileRepository
+
     /*
     * This function signs in as admin and seeds users, a campsite, a lottery
     * , a rating and two reservations
@@ -76,7 +82,17 @@ class AdminRemoveCampsiteTest {
         (userRepository as FakeUserRepository).clear()
         (ratingRepository as FakeRatingRepository).clear()
         (lotteryRepository as FakeLotteryRepository).clear()
+        (profileRepository as FakeProfileRepository).clear()
+        (profileRepository as FakeProfileRepository).addProfile(
+            Profile(
+                userId = "owner-1",
+                firstName = "Uncle",
+                lastName = "Grandpa"
+            )
+        )
         (authRepository as FakeAuthRepository).setCurrentUserId("admin-user")
+
+
 
         val users = userRepository as FakeUserRepository
         users.addUser(User(userId = "admin-user", userType = UserType.Admin))
@@ -212,6 +228,7 @@ class AdminRemoveCampsiteTest {
         (authRepository as FakeAuthRepository).setCurrentUserId("entrant-1")
         val scenario = openCampsiteDetails()
         composeRule.onNodeWithTag("remove_campsite_button").assertDoesNotExist()
+        composeRule.onNodeWithTag("remove_owner_button").assertDoesNotExist()
         scenario.close()
     }
 
@@ -223,6 +240,58 @@ class AdminRemoveCampsiteTest {
         (authRepository as FakeAuthRepository).setCurrentUserId("owner-1")
         val scenario = openCampsiteDetails()
         composeRule.onNodeWithTag("remove_campsite_button").assertDoesNotExist()
+        composeRule.onNodeWithTag("remove_owner_button").assertDoesNotExist()
         scenario.close()
+    }
+
+    @Test
+    fun admin_canRemove_CampsiteOwner() {
+        campsiteRepository.addCampsite(
+            Campsite(
+                campsiteId = "2",
+                name = "Good Campsite",
+                ownerUserId = "owner-1"
+            )
+        )
+        val scenario = openCampsiteDetails()
+        composeRule.onNodeWithTag("remove_owner_button").performScrollTo().performClick()
+        waitFor_Tag("confirm_remove_owner")
+        composeRule.onNodeWithTag("confirm_remove_owner").performClick()
+
+        composeRule.waitUntil(5_000) {
+            runBlocking {
+                userRepository.getUser("owner-1") == null
+            }
+        }
+        runBlocking {
+            TestCase.assertNull(campsiteRepository.getCampsite("1"))
+            TestCase.assertNull(campsiteRepository.getCampsite("2"))
+            TestCase.assertNull(lotteryRepository.getLottery("lottery-1"))
+            TestCase.assertNull(profileRepository.getProfile("owner-1"))
+        }
+        scenario.close()
+    }
+
+    @Test
+    fun admin_canRemoveOwner_KeepEverything() {
+        val scenario = openCampsiteDetails()
+        composeRule.onNodeWithTag("remove_owner_button").performScrollTo().performClick()
+        waitFor_Tag("confirm_remove_owner")
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        composeRule.waitUntil(5_000) {
+            runBlocking {
+                composeRule.onAllNodesWithTag("confirm_remove_owner")
+                    .fetchSemanticsNodes().isEmpty()
+            }
+        }
+
+        runBlocking {
+            TestCase.assertNotNull(userRepository.getUser("owner-1"))
+            TestCase.assertNotNull(profileRepository.getProfile("owner-1"))
+            TestCase.assertNotNull(campsiteRepository.getCampsite("1"))
+        }
+        scenario.close()
+
     }
 }
