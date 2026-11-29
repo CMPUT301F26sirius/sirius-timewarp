@@ -62,7 +62,9 @@ class FakeReservationRepository @Inject constructor() : ReservationRepository {
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets the waitlisted entries for a lottery
+     *
+     * @param lotteryId Id of the lottery
      */
     override suspend fun getWaitlistedReservations(lotteryId: String): List<Reservation> =
         reservationsState.value.values.filter {
@@ -70,7 +72,9 @@ class FakeReservationRepository @Inject constructor() : ReservationRepository {
         }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * gets the winner count
+     *
+     * @param lotteryId Id of the lottery
      */
     override suspend fun getOrInitializeActiveWinnerCount(lotteryId: String): Int =
         reservationsState.value.values.count {
@@ -80,7 +84,10 @@ class FakeReservationRepository @Inject constructor() : ReservationRepository {
         }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Moves a waitlisted reservation up to pending
+     *
+     * @param reservationId Id of the reservation
+     * @param promoteNotification notification will indicate if the user won
      */
     override suspend fun tryPromoteWaitlistedReservation(reservationId: String, promoteNotification: Notification, ): Boolean {
         while (true) {
@@ -146,7 +153,7 @@ class FakeReservationRepository @Inject constructor() : ReservationRepository {
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Emits every stored reservation, responsible for live updates
      */
     override fun observeReservations(): Flow<List<Reservation>> =
         reservationsState.map { it.values.toList() }
