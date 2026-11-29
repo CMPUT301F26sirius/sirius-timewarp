@@ -258,6 +258,7 @@ fun CampsiteDetailsScreen(
                             }
                         }
 
+                        // Only show the remove campsite button for admin
                         if (currentState.isAdmin) {
                             BaseButton(
                                 onClick = {showRemoveCampsite = true},
@@ -266,6 +267,7 @@ fun CampsiteDetailsScreen(
                             )
                         }
 
+                        // Asks admin if they are sure if they wanna delete the campsite
                         if (showRemoveCampsite) {
                             AlertDialog(
                                 onDismissRequest = {showRemoveCampsite = false},

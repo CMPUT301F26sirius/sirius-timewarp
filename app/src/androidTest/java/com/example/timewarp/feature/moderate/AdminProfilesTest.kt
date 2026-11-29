@@ -11,9 +11,13 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.timewarp.MainActivity
 import com.example.timewarp.data.repository.FakeAuthRepository
+import com.example.timewarp.data.repository.FakeCampsiteRepository
+import com.example.timewarp.data.repository.FakeLotteryRepository
 import com.example.timewarp.data.repository.FakeProfileRepository
 import com.example.timewarp.data.repository.FakeRatingRepository
 import com.example.timewarp.data.repository.FakeUserRepository
+import com.example.timewarp.domain.model.Campsite
+import com.example.timewarp.domain.model.Lottery
 import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.model.Rating
 import com.example.timewarp.domain.model.Reservation
@@ -21,6 +25,7 @@ import com.example.timewarp.domain.model.ReservationState
 import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
+import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.domain.repository.ProfileRepository
 import com.example.timewarp.domain.repository.RatingRepository
 import com.example.timewarp.domain.repository.ReservationRepository
@@ -59,6 +64,12 @@ class AdminProfilesTest {
     @Inject
     lateinit var reservationRepository: ReservationRepository
 
+    @Inject
+    lateinit var campsiteRepository: FakeCampsiteRepository
+
+    @Inject
+    lateinit var lotteryRepository: LotteryRepository
+
     /*
     * This function will sign in as admin and will seed an entrant with a profile and a
     * campsite owner with a profile and an entrant again but with no profile
@@ -69,6 +80,8 @@ class AdminProfilesTest {
         (userRepository as FakeUserRepository).clear()
         (profileRepository as FakeProfileRepository).clear()
         (ratingRepository as FakeRatingRepository).clear()
+        campsiteRepository.clear()
+        (lotteryRepository as FakeLotteryRepository).clear()
         (authRepository as FakeAuthRepository).setCurrentUserId("admin-user")
 
         val users = userRepository as FakeUserRepository
@@ -272,6 +285,69 @@ class AdminProfilesTest {
         waitFor_Text("Khan Entrant-UPDATED")
         composeRule.onNodeWithText("Khan Entrant-UPDATED").assertIsDisplayed()
         composeRule.onNodeWithText("Khan Entrant").assertDoesNotExist()
+        scenario.close()
+    }
+
+    /*
+    * This test will remove a campsite owner and also deletes their campsites and lotteries
+    */
+    @Test
+    fun admin_removeOwner() {
+        campsiteRepository.addCampsite(
+            Campsite(
+                campsiteId = "camp-1",
+                name = "Owner Camp",
+                ownerUserId = "owner-1"
+            )
+        )
+        runBlocking {
+            lotteryRepository.createLottery(
+                Lottery(
+                    lotteryId = "lottery-1",
+                    campsiteIds = listOf("camp-1")
+                )
+            )
+        }
+
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        openProfilesTab()
+        openProfileDialog("owner-1")
+
+        composeRule.onNodeWithTag("remove_owner_button").performClick()
+        waitFor_Text("This will also delete all of their campsites")
+        composeRule.onNodeWithTag("confirm_admin_action").performClick()
+        waitFor_TabGone("admin_profile_item_owner-1")
+
+        runBlocking {
+            TestCase.assertNull(campsiteRepository.getCampsite("camp-1"))
+            TestCase.assertNull(lotteryRepository.getLottery("lottery-1"))
+            TestCase.assertNull(userRepository.getUser("owner-1"))
+            TestCase.assertNull(profileRepository.getProfile("owner-1"))
+        }
+        scenario.close()
+    }
+
+    /*
+    * This test will delete an entrant that will not remove campsites
+    */
+    @Test
+    fun admin_deleteEntrant_CampsiteRemains() {
+        campsiteRepository.addCampsite(
+            Campsite(
+                campsiteId = "camp-1",
+                name = "Owner Camp",
+                ownerUserId = "owner-1"
+            )
+        )
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        openProfilesTab()
+        openProfileDialog("entrant-1")
+        delete_Account()
+        waitFor_TabGone("admin_profile_item_entrant-1")
+
+        runBlocking {
+            TestCase.assertNotNull(campsiteRepository.getCampsite("camp-1"))
+        }
         scenario.close()
     }
 }
