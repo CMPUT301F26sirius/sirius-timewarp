@@ -59,6 +59,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.draw.clip
+import com.example.timewarp.ui.component.RemoteImage
 import java.util.concurrent.TimeUnit
 
 
@@ -160,15 +161,28 @@ internal fun LotteryDetailsContent(
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
-            // TODO: replace with the campsite photo once the team decides how images are handled.
-            Icon(
-                imageVector = Icons.Outlined.Landscape,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(48.dp)
-                    .align(Alignment.Center),
-            )
+            // Campsite photo, or the default picture when there isn't one (same as campsite details)
+            val campsiteImage = state.campsiteImage?.takeIf {
+                it.imageId.isNotBlank() && it.url.isNotBlank()
+            }
+            val imageModifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clip(RoundedCornerShape(16.dp))
+
+            if (campsiteImage != null) {
+                RemoteImage(
+                    image = campsiteImage,
+                    modifier = imageModifier.testTag("lottery_remote_image"),
+                )
+            } else {
+                Image(
+                    painter = painterResource(R.drawable.maligne_lake),
+                    contentDescription = "Campsite photo",
+                    modifier = imageModifier.testTag("lottery_image"),
+                    contentScale = ContentScale.Crop,
+                )
+            }
         }
 
         Text(

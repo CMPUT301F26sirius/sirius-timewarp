@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timewarp.data.repository.FirebaseReservationRepository
 import com.example.timewarp.domain.model.Campsite
+import com.example.timewarp.domain.model.Image
 import com.example.timewarp.domain.model.Lottery
 import com.example.timewarp.domain.model.Period
 import com.example.timewarp.domain.model.Profile
@@ -13,6 +14,7 @@ import com.example.timewarp.domain.model.ReservationState
 import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.CampsiteRepository
+import com.example.timewarp.domain.repository.ImageRepository
 import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.domain.repository.RatingRepository
 import com.example.timewarp.domain.repository.ReservationRepository
@@ -79,6 +81,7 @@ sealed interface LotteryDetailsState {
         val canEditLottery: Boolean,
         val isWorking: Boolean = false,
         val actionError: String? = null,
+        val campsiteImage: Image? = null,
     ) : LotteryDetailsState
 
     data class Error(val message: String) : LotteryDetailsState
@@ -92,6 +95,7 @@ sealed interface LotteryDetailsState {
  *@param lotteryRepository Lottery information
  *@param observeCurrentUser Signed-in user
  *@param reservationRepository Reservations, used to find and change the user's entry
+ * @param imageRepository campsite Photos
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -100,6 +104,7 @@ class LotteryDetailsViewModel @Inject constructor(
     private val lotteryRepository: LotteryRepository,
     private val observeCurrentUser: ObserveCurrentUserUseCase,
     private val reservationRepository: ReservationRepository,
+    private val imageRepository: ImageRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<LotteryDetailsState>(LotteryDetailsState.Loading)
     val state: StateFlow<LotteryDetailsState> = _state.asStateFlow()
@@ -180,6 +185,7 @@ class LotteryDetailsViewModel @Inject constructor(
         // Load each campsite, and check whether the user owns any of them
         val campsites = mutableListOf<LotteryCampsite>()
         var isOwner = false
+        var imageId = ""
         for (campsiteId in lottery.campsiteIds) {
             val campsite = campsiteRepository.getCampsite(campsiteId) ?: continue
             campsites.add(
@@ -190,8 +196,10 @@ class LotteryDetailsViewModel @Inject constructor(
                 )
             )
             if (campsite.ownerUserId == user.userId) isOwner = true
+            if (imageId.isBlank()) imageId = campsite.imageId
         }
 
+        val campsiteImage = if (imageId.isNotBlank()) imageRepository.getImage(imageId) else null
         val title = if (campsites.isEmpty()) "Lottery" else "${campsites[0].name} Lottery"
 
         loadedLottery = lottery
@@ -207,6 +215,7 @@ class LotteryDetailsViewModel @Inject constructor(
             action = actionFor(lottery, myReservation, waitlistSize),
             isOwner = isOwner,
             canEditLottery = isOwner || user.userId in lottery.editorIds,
+            campsiteImage = campsiteImage,
         )
     }
 
