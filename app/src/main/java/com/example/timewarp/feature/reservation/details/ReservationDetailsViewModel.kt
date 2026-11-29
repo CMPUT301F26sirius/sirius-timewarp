@@ -121,9 +121,9 @@ class ReservationDetailsViewModel @Inject constructor(
 
                 // A won (Pending) reservation can be booked or declined by its entrant
                 val wonByViewer = isEntrant && declineReservation.canDecline(reservation)
-                val isPending = reservation.reservationState == ReservationState.Pending
+                val canMessage = reservation.reservationState in setOf(ReservationState.Pending, ReservationState.Reserved)
                 var ownerToMessage: String? = null
-                if (isEntrant && isPending) {
+                if (isEntrant && canMessage) {
                     ownerToMessage = findOwnerId(reservation, campsite)
                 }
 
@@ -134,7 +134,7 @@ class ReservationDetailsViewModel @Inject constructor(
                     canMakeReservation = wonByViewer,
                     canDecline = wonByViewer,
                     canReject = canManage && rejectReservation.canReject(reservation),
-                    canMessageEntrant = canManage && isPending,
+                    canMessageEntrant = canManage && canMessage,
                     ownerToMessage = ownerToMessage,
                     canNotify = canManage && notifyEntrant.canNotify(reservation)
                     )
