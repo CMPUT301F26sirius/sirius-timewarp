@@ -54,6 +54,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -98,6 +99,9 @@ fun CreateLotteryScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     // State Interpretation & Navigation
+    LaunchedEffect(campsiteId) {
+        viewModel.observe(campsiteId)
+    }
 
     // User Interface
     NavigationScreen(
