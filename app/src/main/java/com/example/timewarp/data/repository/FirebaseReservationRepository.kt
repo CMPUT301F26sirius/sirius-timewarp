@@ -347,13 +347,10 @@ class FirebaseReservationRepository @Inject constructor(
 
         // For each updated lottery, set new count
         counts.forEach { (lotteryId, updatedCount) ->
-            check(updatedCount >= 0) {
-                "Active winner count for lottery $lotteryId would become negative"
-            }
             transaction.update(
                 firestore.collection("lottery").document(lotteryId),
                 "activeWinnerCount",
-                updatedCount,
+                updatedCount.coerceAtLeast(0),
             )
         }
     }
