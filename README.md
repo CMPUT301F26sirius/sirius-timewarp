@@ -22,7 +22,7 @@ Welcome to Timewarp, a repository hosting a campsite reservation application.
 Pitch, a campsite reservation app.
 
 ## Documentation
-[Code Documentation]()
+[Code Documentation](https://cmput301f26sirius.github.io/sirius-timewarp/)
 
 ## Repository Wiki
 [Repository Wiki](https://github.com/CMPUT301F26sirius/sirius-timewarp/wiki)
