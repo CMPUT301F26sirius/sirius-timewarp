@@ -1,5 +1,6 @@
 package com.example.timewarp.feature.reservations
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timewarp.core.util.DayFormatter
@@ -318,8 +319,9 @@ class ReservationsViewModel @Inject constructor(
                     return@launch
                 }
 
-                val myCampsites = campsiteRepository.getCampsites().orEmpty()
-                    .filter { it.ownerUserId == user.userId }
+                val allCampsites = campsiteRepository.getCampsites().orEmpty()
+                val campsiteNames = allCampsites.associate { it.campsiteId to it.name }
+                val myCampsites = allCampsites.filter { it.ownerUserId == user.userId }
                 val myCampsiteIds = myCampsites.map { it.campsiteId }.toSet()
 
 
@@ -340,7 +342,7 @@ class ReservationsViewModel @Inject constructor(
                     val items = reservations.map { reservation ->
                         val isAtMyCamp = reservation.campsiteId in myCampsiteIds
                         reservation.toItem(
-                            campsiteName = campsiteRepository.getCampsite(reservation.campsiteId)?.name,
+                            campsiteName = campsiteNames[reservation.campsiteId],
                             canMakeReservation = reservation.userId == user.userId &&
                                     reservation.reservationState == ReservationState.Pending,
                             isMine = reservation.userId == user.userId,
@@ -350,7 +352,6 @@ class ReservationsViewModel @Inject constructor(
                         )
                     }
 
-
                     _state.value = ReservationsState.Content(
                         items = items,
                         myCampsites = myCampsites.map {
@@ -359,7 +360,7 @@ class ReservationsViewModel @Inject constructor(
                     )
                 }
             } catch (e: Exception) {
-                _state.value = ReservationsState.Error("Unable to load reservations")
+                _state.value = ReservationsState.Error("Unable to load reservations ${e.message}")
             }
         }
     }
