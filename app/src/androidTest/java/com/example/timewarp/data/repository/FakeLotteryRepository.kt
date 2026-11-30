@@ -8,6 +8,11 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/*
+ * In-memory LotteryRepository for instrumented tests. Tests add lotteries with
+ * addLottery and reset with clear, so each test controls exactly which lotteries exist.
+ */
+
 /**
  * Fake implementation of [LotteryRepository].
  *
@@ -18,48 +23,64 @@ class FakeLotteryRepository @Inject constructor() : LotteryRepository {
     private val lotteries = MutableStateFlow<List<Lottery>>(emptyList())
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Stores a new lottery. Unlike Firestore, no ID is generated, so the lottery
+     * keeps whatever lotteryId it already has.
+     *
+     * @param lottery lottery to store.
      */
     override suspend fun createLottery(lottery: Lottery) {
         lotteries.value = lotteries.value + lottery
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Replaces the lottery with [lotteryId]. Does nothing if it doesn't exist.
+     *
+     * @param lotteryId ID of the lottery to replace.
+     * @param lottery the new lottery data.
      */
     override suspend fun editLottery(lotteryId: String, lottery: Lottery) {
         lotteries.value = lotteries.value.map { if (it.lotteryId == lotteryId) lottery else it }
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Returns every stored lottery.
+     *
+     * @return all lotteries in the fake collection.
      */
     override suspend fun getLotteries(): MutableList<Lottery>? {
         return lotteries.value.toMutableList()
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Retrieves a lottery by ID.
+     *
+     * @param lotteryId ID of the lottery.
+     * @return the lottery, or `null` when it does not exist.
      */
     override suspend fun getLottery(lotteryId: String): Lottery? {
         return lotteries.value.firstOrNull { it.lotteryId == lotteryId }
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Emits the lotteries that include a campsite, and again whenever lotteries change.
+     *
+     * @param campsiteId ID of the campsite.
+     * @return a flow of the lotteries whose campsiteIds include that campsite.
      */
     override fun observeCampsiteLotteries(campsiteId: String): Flow<List<Lottery>> =
         lotteries.map { items -> items.filter { campsiteId in it.campsiteIds } }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Adds a lottery synchronously for test setup.
+     *
+     * @param lottery lottery to add.
      */
     fun addLottery(lottery: Lottery) {
         lotteries.value = lotteries.value + lottery
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Removes all lotteries from the fake collection.
      */
     fun clear() {
         lotteries.value = emptyList()

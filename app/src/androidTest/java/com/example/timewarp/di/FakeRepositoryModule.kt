@@ -26,6 +26,11 @@ import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import javax.inject.Singleton
 
+/*
+ * Hilt setup for instrumented tests. Swaps every Firebase repository for its in-memory
+ * fake, so tests run without Firebase and can control their data with addX() and clear().
+ */
+
 /**
  * Binds repository interfaces to their fake implementations.
  */
