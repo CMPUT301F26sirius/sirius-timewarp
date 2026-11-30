@@ -3,7 +3,7 @@
 .gradle/
 /build/*
 /app/build/*
-!/app/build/dokka/
+# !/app/build/dokka/
 
 # Android Studio / IntelliJ IDEA
 *.iml
