@@ -29,7 +29,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.component.BaseButton
@@ -39,9 +38,21 @@ import com.example.timewarp.ui.component.BaseInputType
 import com.example.timewarp.ui.theme.PitchLink
 import com.example.timewarp.ui.theme.PitchMutedText
 import com.example.timewarp.ui.theme.TimewarpTheme
-import kotlin.collections.getValue
 
+/*
+ * UI for the account screen. Shows the notifications settings, update profile button,
+ * delete profile button, including a confirmation pop up.
+ */
 
+/**
+ * Responsible for the account screen: The notification settings, the user type selection,
+ * update profile, delete profile, and the terms and conditions link.
+ *
+ * @param modifier applied to the wrapper
+ * @param screen Gives the title and selected bottom nav
+ * @param navController Used to redirect to other screens
+ * @param viewModel Given by hilt; holds the state and performs the actions
+ */
 @Composable
 fun AccountScreen(
     modifier: Modifier = Modifier,
@@ -211,6 +222,7 @@ fun DeleteAccount(
     )
 }
 
+// Design view for the preview of the screen
 @Preview(showBackground = true)
 @Composable
 fun AccountScreenPreview() {

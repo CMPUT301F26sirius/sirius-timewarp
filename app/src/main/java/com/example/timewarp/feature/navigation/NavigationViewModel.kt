@@ -2,26 +2,28 @@ package com.example.timewarp.feature.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.model.UserType
-import com.example.timewarp.domain.repository.AuthRepository
-import com.example.timewarp.domain.repository.UserRepository
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
 import com.example.timewarp.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
+/*
+ * Logic for the shared navigation layout. Decides which tabs appear in the bottom bar
+ * based on the signed-in user's type: every user gets the main tabs, and admins also
+ * get Moderate.
+ */
+
+/**
+ * Responsible for everything the navigation layout can be doing.
+ */
 sealed interface NavigationState {
     data object Idle : NavigationState
 }

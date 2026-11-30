@@ -19,16 +19,26 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.timewarp.feature.lottery.create.CreateLotteryState
 import com.example.timewarp.feature.lottery.form.LotteryForm
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.ui.theme.PitchCream
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for editing an existing lottery. Loads the lottery into the same form. Saves
+ * the changes once submission button is clicked.
+ */
 
 /**
- * [EditLotteryScreen]
+ * Shows a loading spinner, an error, or the lottery form filled in with the lottery's
+ * current details. After the changes are saved, returns to the previous screen.
+ *
+ * @param lotteryId ID of the lottery to edit
+ * @param modifier Applied to the wrapper
+ * @param screen Gives the title and selected bottom nav item
+ * @param navController Used to go back after the lottery is saved
+ * @param viewModel Given by Hilt; loads the lottery, holds the form, and saves the changes
  */
 @Composable
 fun EditLotteryScreen(
@@ -87,6 +97,7 @@ fun EditLotteryScreen(
     }
 }
 
+// Design view preview of edit lottery screen
 @Preview(showBackground = true)
 @Composable
 fun EditLotteryPreview() {

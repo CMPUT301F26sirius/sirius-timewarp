@@ -12,9 +12,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/*
+ * Logic for the admin's Messages moderation tab. Streams every message in the app in
+ * real time, newest first, and turns each sender and recipient ID into a name.
+ */
 
 /**
  * Message details displayed in the admin message log.

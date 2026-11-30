@@ -16,6 +16,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/*
+ * Logic for editing an existing campsite. Loads the campsite into an editable draft, checks
+ * to see if the current user is the campsite owner for the campsite. Saves changes upon button
+ * click
+ */
+
+
+/**
+ * Responsible for everything the edit campsite screen can display
+ */
 sealed interface EditCampsiteState {
     data object Loading : EditCampsiteState
     data class Error(val message: String) : EditCampsiteState
@@ -118,7 +128,6 @@ class EditCampsiteViewModel @Inject constructor(
      *
      * @param draft The latest form values from the screen.
      */
-
     fun updateDraft(draft: CreateCampsiteState) {
         val current = _state.value as? EditCampsiteState.Ready ?: return
         if (current.draft.isSaving || current.draft.savedCampsiteId != null) return
@@ -126,6 +135,12 @@ class EditCampsiteViewModel @Inject constructor(
         _state.value = current.copy(draft = draft.copy(saveError = null))
     }
 
+    /**
+     * Uploads the photo the owner picked and sets it as the campsite's image.
+     * Shows an upload error on the form if it fails. Ignored while saving or uploading.
+     *
+     * @param uri Location of the picked photo on the device.
+     */
     fun onCampsiteImageSelected(uri: Uri) {
         val current = _state.value as? EditCampsiteState.Ready ?: return
         if (current.draft.isSaving || current.draft.isUploadingImage ||
@@ -161,6 +176,10 @@ class EditCampsiteViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Removes the campsite's photo from the draft. The change is saved with the rest
+     * of the form. Ignored while saving or uploading.
+     */
     fun removeCampsiteImage() {
         val current = _state.value as? EditCampsiteState.Ready ?: return
         if (current.draft.isSaving || current.draft.isUploadingImage ||
@@ -172,6 +191,12 @@ class EditCampsiteViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Changes the draft only if the campsite is still loaded, so a late photo upload
+     * can't overwrite an error or loading state.
+     *
+     * @param transform How to change the current draft.
+     */
     private fun updateReadyDraft(
         transform: CreateCampsiteState.() -> CreateCampsiteState
     ) {

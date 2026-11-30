@@ -10,11 +10,24 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 
+/*
+ * Background job that checks for lotteries ready to be drawn. Runs through Android's
+ * WorkManager, so it keeps working even when the app isn't open.
+ */
+
 // Debug tag
 const val TAG = "LotteryDrawWorker"
 
 /**
- * NEEDS_DOCUMENTATION
+ * Responsible for running one lottery draw check in the background.
+ *
+ * WorkManager creates and runs this worker on a schedule. Each run asks the poller to
+ * check every lottery once and draw any that are due. If the check fails, WorkManager
+ * is told to try again later.
+ *
+ * @param appContext The app's context, supplied by WorkManager
+ * @param workerParams Settings for this run, supplied by WorkManager
+ * @property poller Checks the lotteries and draws the ones that are ready
  */
 @HiltWorker
 class LotteryDrawWorker @AssistedInject constructor(

@@ -1,14 +1,16 @@
 package com.example.timewarp.feature.qr.generate
 
 import androidx.lifecycle.ViewModel
-import com.example.timewarp.feature.registration.RegistrationScreen
-import com.example.timewarp.feature.registration.RegistrationState
-import com.example.timewarp.feature.registration.RegistrationViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+/*
+ * Logic for the QR code screen. The QR code is built directly on the screen from the
+ * link, so this only holds a single idle state for now.
+ */
 
 /**
  * [GenerateQRState] State of the ui

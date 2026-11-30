@@ -29,6 +29,11 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import kotlin.collections.emptyList
 
+/*
+ * Logic for the lotteries tab. Finds the lotteries for the current user. Each lottery
+ * is turned into its own card for the entered or pending tab.
+ */
+
 /**
  * Responsible for holding all the text that can change whenever
  * the user switches between tabs.

@@ -31,6 +31,24 @@ import androidx.navigation.compose.rememberNavController
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.component.BottomBar
 
+/*
+ * Shared layout used by every screen in the app. Draws the breadcrumb ("PITCH/..."),
+ * the screen title, a back button on screens opened from another screen, the bottom
+ * navigation bar on main tabs, and then the screen's own content underneath.
+ */
+
+/**
+ * Responsible for wrapping a screen in the app's common layout.
+ *
+ * Main tabs (the ones in the bottom bar) show the bottom bar. Any other screen that was
+ * opened from somewhere shows a back arrow instead.
+ *
+ * @param modifier Applied to the Scaffold
+ * @param screen The screen being shown; supplies the breadcrumb and title
+ * @param navController Used for the back button and the bottom bar
+ * @param viewModel Given by Hilt; decides which bottom bar items the signed-in user sees
+ * @param content The screen's own content, drawn under the title
+ */
 @Composable
 fun NavigationScreen(
     modifier: Modifier = Modifier,

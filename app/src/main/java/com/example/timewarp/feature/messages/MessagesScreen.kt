@@ -35,16 +35,24 @@ import androidx.navigation.compose.rememberNavController
 import com.example.timewarp.domain.model.Message
 import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.feature.navigation.NavigationScreen
-import com.example.timewarp.feature.registration.RegistrationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.component.BaseButton
 import com.example.timewarp.ui.component.RemoteImage
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for the Messages tab. Lists the user's conversations, each showing the other
+ * person's name, photo and the latest message. Tapping one opens the direct message.
+ */
+
 /**
- * [MessagesScreen]
+ * Displays a directory of people to direct message. Tapping a conversation opens the
+ * direct message screen with that person.
  *
- * Displays a directory of people to direct message
+ * @param modifier Applied to the wrapper
+ * @param screen Gives the title and selected bottom nav item
+ * @param navController Used to open a direct message
+ * @param viewModel Given by Hilt; loads the conversations
  */
 @Composable
 fun MessagesScreen(
@@ -73,7 +81,12 @@ fun MessagesScreen(
 }
 
 /**
- * Actual content of the screen, LazyColumn of MessageConversationCard if success
+ * Actual content of the screen, LazyColumn of MessageConversationCard if success.
+ * Shows loading, an error with Retry, or "No conversations yet."
+ *
+ * @param state Loading, error, or the loaded conversations
+ * @param onOpenConversation Called with the other user's ID when a conversation is tapped
+ * @param onRetry Called when Retry is tapped after an error
  */
 @Composable
 private fun MessagesContent(
@@ -144,7 +157,12 @@ private fun MessagesContent(
 }
 
 /**
- * Card with info about the direct message
+ * Card with info about the direct message: the other person's photo and name, and a
+ * one-line preview of the latest message
+ *
+ * @param conversation The conversation to show
+ * @param currentUserId ID of the signed-in user, to tell who sent the latest message
+ * @param onClick Called when the card is tapped
  */
 @Composable
 private fun MessageConversationCard(

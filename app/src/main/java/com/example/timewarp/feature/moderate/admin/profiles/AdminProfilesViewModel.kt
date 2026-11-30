@@ -22,12 +22,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/*
+ * Logic for the admin's Profiles moderation tab. Streams every user and profile in real
+ * time, combines them into one list, and deletes an account (or removes a campsite owner
+ * and everything they own) when the admin confirms.
+ */
+
 /**
- * @param userId
- * @param name
- * @param email
- * @param userType
- * @param profile
+ * One user as shown in the admin's Profiles list.
+ *
+ * @property userId ID of the user
+ * @property name "First Last", or blank if they have no profile
+ * @property email Email from their profile, or blank
+ * @property userType Entrant, CampsiteOwner or Admin
+ * @property profile Their full profile, or null if they have none
  */
 data class AdminProfile(
     val userId: String,
@@ -38,11 +46,13 @@ data class AdminProfile(
 )
 
 /**
- * @param items list of users and profile entries in the admin list
- * @param isLoading whether the user profile si being loaded or no
- * @param error shows error message if lading or deleting profile fails
- * @param isAdmin checks if the current user is admin or no
- * @param currentUserId prevents self deletion of the profile
+ * State of the admin Profiles tab.
+ *
+ * @property items Every user and their profile, shown in the list
+ * @property isLoading True until the profiles first load
+ * @property error Message shown if loading or deleting failed, or null
+ * @property isAdmin True if the signed-in user is an admin; only admins can delete
+ * @property currentUserId Signed-in user's ID, so admins can't delete themselves
  */
 data class AdminProfilesState(
     val items: List<AdminProfile> = emptyList(),

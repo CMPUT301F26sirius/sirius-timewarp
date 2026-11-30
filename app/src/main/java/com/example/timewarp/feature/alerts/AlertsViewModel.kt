@@ -23,6 +23,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
+/*
+ * Logic for the Alerts tab. Holds the state, and has access to the notification and message
+ * repository for when alerts are shown.
+ */
+
 /**
  * This interface shows the UI state for the alerts screen
  */

@@ -12,16 +12,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timewarp.domain.model.Campsite
 import com.example.timewarp.domain.model.Lottery
-import com.example.timewarp.domain.model.Period
-import com.example.timewarp.domain.model.Profile
-import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.repository.CampsiteRepository
-
-import com.example.timewarp.domain.repository.AuthRepository
-import com.example.timewarp.domain.repository.RatingRepository
-
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
-import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,14 +23,18 @@ import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.feature.lottery.form.LotteryFormState
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.mapLatest
 
+/*
+ * Logic for creating a lottery. Loads the campsites from the campsite owner. Checks the form
+ * for mandatory fields and saves upon clicking of button
+ */
+
+/*
+ * Responsible for everything create lottery can have
+ */
 sealed interface CreateLotteryState {
     data object Loading : CreateLotteryState
     data class Content(
@@ -116,7 +112,14 @@ class CreateLotteryViewModel @Inject constructor(
 
 
     }
-
+    /**
+     * Saves a new lottery from the form, then calls [onCreated].
+     * Does nothing if a required field is missing, there are fewer than 1 winner, the
+     * waitlist is negative, no campsite is selected, or a save is already in progress.
+     * If saving fails, sets [createError] so the screen can show it.
+     *
+     * @param onCreated Called once the lottery has been saved
+     */
     fun createLotteryInDB(onCreated: () -> Unit) {
         val content = _state.value as? CreateLotteryState.Content ?: return
         val winners = form.winnerCount ?: return

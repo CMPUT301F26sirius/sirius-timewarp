@@ -35,13 +35,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.timewarp.domain.model.Lottery
-import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.feature.navigation.NavigationScreen
-import com.example.timewarp.feature.registration.RegistrationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.component.BaseButton
 import com.example.timewarp.ui.component.RemoteImage
 import com.example.timewarp.ui.theme.TimewarpTheme
+
+/*
+ * UI for inviting editors to a lottery. Lists the other campsite owners and admins, and
+ * lets the lottery's owner invite them as editors or revoke their access.
+ */
 
 /**
  * [InviteLotteryScreen]
@@ -52,7 +55,7 @@ import com.example.timewarp.ui.theme.TimewarpTheme
  * @param lotteryId - The lottery we are inviting people to edit
  * @param modifier - Modifiers
  * @param screen - Corresponding screen
- * @param navController
+ * @param navController - Used by the navigation layout
  * @param viewModel - For inviting/revoking
  */
 @Composable
@@ -276,6 +279,7 @@ private fun InviteLotteryCandidateCard(
     }
 }
 
+// Design view preview of invite lottery screen
 @Preview(showBackground = true)
 @Composable
 private fun InviteLotteryPreview() {
