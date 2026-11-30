@@ -9,9 +9,6 @@ import com.example.timewarp.domain.repository.ImageRepository
 import com.example.timewarp.domain.repository.MessageRepository
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
 import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
-import com.example.timewarp.feature.directmessage.DirectMessageScreen
-import com.example.timewarp.feature.directmessage.DirectMessageState
-import com.example.timewarp.feature.directmessage.DirectMessageViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -23,8 +20,19 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/*
+ * Logic for the Messages tab. Watches the signed-in user's latest message with each
+ * person they've talked to, and loads each person's name and photo so the screen can
+ * show one card per conversation.
+ */
+
 /**
  * [MessageConversation] To store the parsed data
+ *
+ * @property targetUserId ID of the other person in the conversation
+ * @property profile The other person's profile, or null if they have none
+ * @property profileImage The other person's photo, or null if they have none
+ * @property latestMessage The most recent message between the two users
  */
 data class MessageConversation(
     val targetUserId: String,
@@ -52,6 +60,11 @@ sealed interface MessagesState {
  * by most recent conversation.
  *
  * When a card is clicked, it takes you to the direct message screen.
+ *
+ * @param messageRepository Latest message in each conversation
+ * @param imageRepository Each person's profile photo
+ * @param observeCurrentUser Signed-in user
+ * @param observeUserProfile Each person's profile (name)
  */
 @HiltViewModel
 class MessagesViewModel @Inject constructor(

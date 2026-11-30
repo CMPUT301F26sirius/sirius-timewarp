@@ -55,6 +55,24 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.floorDiv
 
+/*
+ * The lottery form shared by the create and edit lottery screens. First pick
+ * which campsites are in the lottery, then set the winner count, waitlist capacity,
+ * registration period and booking period, and submit.
+ */
+
+
+/**
+ * Displays the lottery form, Pressing Back on the details step returns to the
+ * campsite step instead of leaving.
+ *
+ * @param form Values in the form and which step it's on
+ * @param campsites Campsites that can be chosen
+ * @param isEditing True when editing an existing lottery
+ * @param onSubmit Called when the user submits the details
+ * @param submitError Message shown if saving failed, or null
+ * @param modifier Applied to the wrapper
+ */
 @Composable
 fun LotteryForm(
     form: LotteryFormState,
@@ -96,6 +114,17 @@ fun LotteryForm(
     }
 }
 
+/**
+ * A list of campsites to tick, with a button to continue to the details.
+ * The button is disabled until at least one campsite is chosen.
+ *
+ * @param campsites Campsites that can be chosen
+ * @param selectedCampsites Campsites currently ticked
+ * @param onToggleCampsite Called when a campsite is ticked or unticked
+ * @param onContinue Called when the user continues to the details step
+ * @param isEditing True when editing; changes the button text
+ * @param modifier Applied to the column
+ */
 @Composable
 private fun CampsiteStep(
     campsites: List<Campsite>,
@@ -124,6 +153,18 @@ private fun CampsiteStep(
     }
 }
 
+/**
+ * Winner count, waitlist capacity, registration and booking periods, and
+ * the submit button. Has a back arrow to return to the campsite step.
+ *
+ * @param form Values in the form
+ * @param isEditing True when editing
+ * @param submitError Message shown above the button if saving failed, or null
+ * @param canSubmit True when every field is filled in correctly
+ * @param onSubmit Called when the submit button is pressed
+ * @param onBack Called when the back arrow is pressed
+ * @param modifier Applied to the column
+ */
 @Composable
 private fun DetailsStep(
     form: LotteryFormState,

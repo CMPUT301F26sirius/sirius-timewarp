@@ -43,6 +43,12 @@ import com.example.timewarp.ui.component.IconButton
 import com.example.timewarp.ui.theme.TimewarpTheme
 import kotlin.collections.forEach
 
+
+/*
+ * UI for the lotteries tab. Shows the entered and waitlisted tabs, and each card for the
+ * lottery the user has entered.
+ */
+
 private val previewTabs = listOf(LotteryTab.Entered, LotteryTab.Waitlisted)
 
 /**

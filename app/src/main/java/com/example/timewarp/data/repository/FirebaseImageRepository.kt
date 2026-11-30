@@ -1,7 +1,6 @@
 package com.example.timewarp.data.repository
 
 import android.net.Uri
-import android.system.Os.close
 import com.example.timewarp.domain.model.Image
 import com.example.timewarp.domain.repository.ImageRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -14,14 +13,21 @@ import kotlinx.coroutines.tasks.await
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.text.mapNotNull
+
+/*
+ * Uploads, reads and deletes campsite and profile photos. The image file itself goes in
+ * Firebase Storage; its details (ID, URL, who uploaded it).
+ */
 
 /**
  * Firebase-backed implementation of [ImageRepository].
  *
- * Stores and retrieves images from the Firestore using cloud Storage
+ * Stores image files in Firebase Storage and their details in the Firestore `images`
+ * collection.
  *
- * @property firestore Firestore instance used to access images.
+ * @property firestore Firestore instance used to access image details.
+ * @property storage Firebase Storage instance holding the image files.
+ * @property auth Firebase Authentication, to record who uploaded each image.
  */
 @Singleton
 class FirebaseImageRepository @Inject constructor(
@@ -53,6 +59,7 @@ class FirebaseImageRepository @Inject constructor(
      *
      * @param uri URI of the image to upload.
      * @return ID of the newly uploaded image.
+     * @throws IllegalStateException if no user is signed in
      */
     override suspend fun uploadImage(uri: Uri): Image? {
         val userId = auth.currentUser?.uid

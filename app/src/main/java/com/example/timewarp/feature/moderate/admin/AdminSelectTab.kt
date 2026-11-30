@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -29,13 +28,17 @@ import com.example.timewarp.feature.moderate.admin.messages.AdminMessagesScreen
 import com.example.timewarp.feature.moderate.admin.profiles.AdminProfileList
 import com.example.timewarp.ui.theme.PitchForest
 
+/*
+ * UI for the admin moderation section. Shows a tab bar (Profiles, Images, Messages) and
+ * the list for whichever tab is selected.
+ */
+
 /**
  * This function will display a tab bar for switching between the admin alert section.
  *
  * @param modifier Modifier applied to the column
  * @param tabs List of tabs to display. It is on AdminTab.all as default
  */
-
 @Composable
 fun AdminSelectTab(
     modifier: Modifier = Modifier,
@@ -89,11 +92,10 @@ fun AdminSelectTab(
 }
 
 
-/*
+/**
  * This function is a temporary placeholder for the admin tab screen. It will show the section is
  * currently under development for now. Will remove it after the sections are completed
  */
-
 @Composable
 internal fun AdminPlaceholder(name: String) {
     Box(

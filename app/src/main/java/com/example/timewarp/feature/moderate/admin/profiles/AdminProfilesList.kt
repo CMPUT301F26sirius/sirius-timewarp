@@ -28,13 +28,18 @@ import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.feature.moderate.admin.AdminBrowseList
 import com.example.timewarp.ui.theme.PitchForest
 
+/*
+ * UI for the admin's Profiles moderation tab. Lists every user with their name, email
+ * and role. Tapping one shows their full details, and lets the admin delete the account
+ * (or remove a campsite owner) after a confirmation pop-up.
+ */
+
 /**
  * This function displays a scrollable list of profiles that are registered with the device.
  * The admin can see all those profiles in Alerts under Admin -> Profile tab.
  *
  * @param viewModel ViewModel provides a list of profile state and delete action
  */
-
 @Composable
 fun AdminProfileList(
     viewModel: AdminProfilesViewModel = hiltViewModel()

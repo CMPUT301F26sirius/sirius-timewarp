@@ -10,13 +10,25 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.timewarp.feature.browse.BrowseContent
-import com.example.timewarp.feature.browse.BrowseViewModel
 import com.example.timewarp.feature.moderate.admin.AdminSelectTab
 import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for the Moderate tab, used by admins. Wraps the admin moderation tabs (Profiles,
+ * Images, Messages) in the shared navigation layout.
+ */
+
+/**
+ * Responsible for the Moderate screen: shows the admin tab bar and the selected
+ * moderation list inside the app's navigation layout.
+ *
+ * @param modifier Applied to the wrapper
+ * @param screen Gives the title and selected bottom nav item
+ * @param navController Used by the shared navigation layout
+ * @param viewModel Given by Hilt; holds the moderate screen state
+ */
 @Composable
 fun ModerateScreen(
     modifier: Modifier = Modifier,

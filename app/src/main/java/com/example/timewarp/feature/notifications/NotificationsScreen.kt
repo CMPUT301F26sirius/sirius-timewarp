@@ -1,6 +1,5 @@
 package com.example.timewarp.feature.notifications
 
-import android.crypto.hpke.Recipient
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,8 +34,20 @@ import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for the Notifications tab. Shows the user's incoming and outgoing notifications in
+ * separate tabs, plus an "all notifications" tab for admins. Each card shows the
+ * notification text, who sent it and who received it, newest first.
+ */
+
 /**
- * [NotificationsScreen]
+ * Shows loading, an error, or the user's notifications, with tabs to switch between
+ * incoming, outgoing and (for admins) all notifications.
+ *
+ * @param modifier Applied to the wrapper
+ * @param screen Gives the title and selected bottom nav item
+ * @param navController Used by the shared navigation layout
+ * @param viewModel Given by Hilt; loads the notifications and the tabs the user can see
  */
 @Composable
 fun NotificationsScreen(

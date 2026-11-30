@@ -77,6 +77,7 @@ import com.example.timewarp.domain.model.UserType
 
 /**
  * This function runs the Browse Screen: search bar, filter sheet and list of campsites
+ *
  * @param modifier modifier for the screen
  * @param screen the navigation entry this screen belongs to
  * @param navController used to open the campsite details screen
@@ -131,6 +132,7 @@ fun BrowseScreen(
 
 /**
  * This function holds the search card and the campsite list. It has loading, error and empty state.
+ *
  * @param state the campsites, filters, tabs, loading and error status to display
  * @param onCampsiteClick called with the campsite id when a card is tapped
  * @param modifier modifier for the root column
@@ -273,6 +275,7 @@ fun BrowseContent(
 /**
  * This function shows a search card at the top of browse screen. It has search fields and filter
  * button with the chosen dates and guests underneath. Clicking the summary row opens this filter
+ *
  * @param query the search which is currently being applied
  * @param filter the active filters used for the dates and guests summary
  * @param onSearch called with the search text when the user searches something

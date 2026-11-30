@@ -23,6 +23,11 @@ import com.example.timewarp.feature.moderate.admin.AdminBrowseList
 import com.example.timewarp.ui.theme.PitchForest
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for the admin's Messages moderation tab. Lists every message sent in the app,
+ * showing who sent it, who received it, and what it says.
+ */
+
 /**
  * Displays all sent messages for administrators, including the sender and recipient.
  *

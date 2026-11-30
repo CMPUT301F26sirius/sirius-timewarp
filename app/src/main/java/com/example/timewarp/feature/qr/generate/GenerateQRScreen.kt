@@ -36,6 +36,10 @@ import com.google.zxing.common.BitMatrix
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.set
 
+/*
+ * UI for sharing a link as a QR code. Turns the link (e.g. a campsite's page) into a QR
+ * code image, and shows the link with buttons to copy it or share it to another app.
+ */
 /**
  * [GenerateQRScreen]
  *

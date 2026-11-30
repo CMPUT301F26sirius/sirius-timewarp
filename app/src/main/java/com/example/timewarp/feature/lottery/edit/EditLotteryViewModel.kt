@@ -10,21 +10,21 @@ import com.example.timewarp.domain.model.Lottery
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.CampsiteRepository
 import com.example.timewarp.domain.repository.LotteryRepository
-import com.example.timewarp.domain.repository.RatingRepository
 import com.example.timewarp.domain.usecase.LotteryDrawPollerUseCase
-import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
-import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
-import com.example.timewarp.feature.lottery.create.CreateLotteryState
-import com.example.timewarp.feature.lottery.details.LotteryDetailsState
 import com.example.timewarp.feature.lottery.form.LotteryFormState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/*
+ * Logic for editing an existing lottery. Loads the lottery into the shared lottery form
+ * checks that the current user is a campsite owner or editor for that lottery. Saves changes,
+ * and checks whether the lottery should be drawn.
+ */
 
 /**
  * [EditLotteryState] State of the ui

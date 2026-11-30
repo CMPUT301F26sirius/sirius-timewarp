@@ -6,6 +6,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/*
+ * In-memory AuthRepository for instrumented tests. Lets a test choose who is signed in
+ * (or no one) before launching the app, with no real Firebase sign-in.
+ */
+
 /**
  * Fake implementation of [AuthRepository].
  *

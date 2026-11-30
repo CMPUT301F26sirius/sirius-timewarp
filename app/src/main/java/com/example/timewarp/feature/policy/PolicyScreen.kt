@@ -2,10 +2,8 @@ package com.example.timewarp.feature.policy
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +18,19 @@ import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for the Terms & Privacy Policy screen, opened from the link on the Account screen.
+ * Shows the policy text in a scrollable column.
+ */
+
+/**
+ * Responsible for showing the app's terms and privacy policy as scrollable text.
+ *
+ * @param modifier Applied to the wrapper
+ * @param screen Gives the title and selected bottom nav item
+ * @param navController Used by the shared navigation layout (back to Account)
+ * @param viewModel Given by Hilt; holds the policy screen state
+ */
 @Composable
 fun PolicyScreen(
     modifier: Modifier = Modifier,
@@ -60,6 +71,7 @@ fun PolicyScreen(
     }
 }
 
+// Design view preview of the policy screen.
 @Preview(showBackground = true)
 @Composable
 fun RegisterScreenPreview() {

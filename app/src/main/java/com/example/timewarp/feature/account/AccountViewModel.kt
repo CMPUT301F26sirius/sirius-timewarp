@@ -2,13 +2,8 @@ package com.example.timewarp.feature.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.timewarp.domain.model.Profile
-import com.example.timewarp.domain.model.ReservationState
-import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
-import com.example.timewarp.domain.repository.ProfileRepository
-import com.example.timewarp.domain.repository.ReservationRepository
 import com.example.timewarp.domain.repository.UserRepository
 import com.example.timewarp.domain.usecase.DeleteUserProfileUseCase
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
@@ -23,18 +18,34 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/*
+ * Logic for the account screen. Turns notifications on or off, deletes account. Fills in
+ * "no user found" when we cannot find a profile associated to the device.
+ */
+
+/**
+ * Responsible for everything the account screen can do
+ */
 sealed interface AccountState {
     data object Idle : AccountState
     data object Deleted: AccountState
     data class Error(val message: String) : AccountState
 }
 
+/**
+ * Responsible for the account screen's actions: turning notifications on or off,
+ * switching the user type, and deleting the account.
+ *
+ * @param userRepository Saves the notification setting and user type
+ * @param authRepository Deletes the sign-in account
+ * @param deleteUserProfile Cancels active reservations and fills the profile with "No user found"
+ * @param observeCurrentUser Signed-in user
+ */
 @HiltViewModel
 class AccountViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val authRepository: AuthRepository,
     private val deleteUserProfile: DeleteUserProfileUseCase,
-    observeCurrentUserUseCase: ObserveCurrentUserUseCase,
     observeCurrentUser: ObserveCurrentUserUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow<AccountState>(AccountState.Idle)
@@ -60,7 +71,11 @@ class AccountViewModel @Inject constructor(
     )
 
     val isDeleting: StateFlow<Boolean> = _isDeleting.asStateFlow()
-
+    /**
+     * Responsible for turning notifications on or off
+     *
+     * @param enabled The new setting
+     */
     fun setNotificationsEnabled(enabled: Boolean) {
         val user = currentUser.value
         if (user == null) {
@@ -81,7 +96,9 @@ class AccountViewModel @Inject constructor(
         }
     }
 
-
+    /**
+     * Delete current account. Disconnect from auth, to keep info
+     */
     fun deleteAccount() {
         val user = currentUser.value
         if (user == null) {
@@ -103,7 +120,7 @@ class AccountViewModel @Inject constructor(
                 }
                 _state.value = AccountState.Deleted
             } catch (e: Exception) {
-                _state.value = AccountState.Error("Unable to delete you account. Please try again")
+                _state.value = AccountState.Error("Unable to delete your account. Please try again")
             } finally {
                 _isDeleting.value = false
             }

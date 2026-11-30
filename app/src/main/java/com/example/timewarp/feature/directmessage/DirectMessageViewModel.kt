@@ -5,14 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.timewarp.domain.model.Image
 import com.example.timewarp.domain.model.Message
 import com.example.timewarp.domain.model.Profile
-import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.ImageRepository
 import com.example.timewarp.domain.repository.MessageRepository
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
 import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
-import com.example.timewarp.feature.registration.RegistrationScreen
-import com.example.timewarp.feature.registration.RegistrationState
-import com.example.timewarp.feature.registration.RegistrationViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -20,10 +16,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/*
+ * Logic for direct message screen. Loads the user's profile (with picture)
+ * keeps the messages between both users up to date, tracks message being typed, and sends new
+ * messages
+ */
 
 /**
  * [DirectMessageState] State of the ui

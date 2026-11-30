@@ -8,8 +8,6 @@ import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.NotificationRepository
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
 import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
-import com.example.timewarp.feature.lottery.waitlist.WaitlistScreen
-import com.example.timewarp.feature.lottery.waitlist.WaitlistViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import javax.inject.Inject
@@ -20,6 +18,15 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/*
+ * Logic for the Notifications tab. Loads the signed-in user's incoming notifications,
+ * plus outgoing ones for campsite owners and every notification for admins, and looks
+ * up the names of everyone involved.
+ */
+
+/*
+ * Responsible for everything the notification screen can show
+ */
 sealed interface NotificationsState {
     data object Idle : NotificationsState
 

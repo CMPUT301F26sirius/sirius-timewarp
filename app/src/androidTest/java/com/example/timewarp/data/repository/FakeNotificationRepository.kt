@@ -6,6 +6,12 @@ import com.example.timewarp.domain.repository.UserRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/*
+ * In-memory NotificationRepository for instrumented tests. Tests add notifications with
+ * addNotification and reset with clear. Sending respects the recipient's notification
+ * setting, just like the Firestore version.
+ */
+
 /**
  * Fake implementation of [NotificationRepository].
  *
@@ -57,7 +63,7 @@ class FakeNotificationRepository @Inject constructor(
     }
 
 
-    /*
+    /**
      * Returns every stored notification.
      **/
     override suspend fun getNotifications(): MutableList<Notification>? {

@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.example.timewarp.domain.model.UserType
 
 /*
 * This file hold the state and logic for the Browse Screen.
@@ -36,6 +35,7 @@ data class BrowseState(
 
 /**
  * This class loads the campsites and requeries them when the search text or filters change
+ *
  * @param campsiteRepository source of the campsites
  * @param observeCurrentUser emits the logged in user. It is used to choose the tabs
 */

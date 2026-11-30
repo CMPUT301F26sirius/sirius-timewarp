@@ -1,27 +1,15 @@
 package com.example.timewarp.feature.lottery.details
 
-import android.content.Intent
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import com.example.timewarp.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,15 +30,11 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.feature.navigation.NavigationScreen
-import com.example.timewarp.ui.component.BaseButton
-import com.example.timewarp.ui.component.IconButton
 import com.example.timewarp.ui.theme.TimewarpTheme
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.ConfirmationNumber
@@ -60,8 +44,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.draw.clip
 import com.example.timewarp.ui.component.RemoteImage
-import java.util.concurrent.TimeUnit
 
+/*
+ * UI for the lottery details screen. Shows the campsite picture, registration and booking
+ * periods, waitlist size, the campsites associated with the current lottery. Buttons for
+ * join, leave, or view reservation.
+ */
 
 /**
  * Responsible for connecting to the UI: Grabs State, triggers loading, shows
