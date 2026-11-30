@@ -33,13 +33,18 @@ import com.example.timewarp.feature.moderate.admin.AdminBrowseList
 import com.example.timewarp.ui.component.BaseButton
 import com.example.timewarp.ui.component.BaseButtonType
 import com.example.timewarp.ui.theme.PitchForest
-import java.nio.file.WatchEvent
+
+/*
+ * UI for the admin's Images moderation tab. Lists every uploaded image with who uploaded
+ * it, and lets the admin delete one image, or select several and delete them together,
+ * each after a confirmation pop-up.
+ */
 
 /**
  * This function will display the list of uploaded images for the admin moderation.
  * The admin can delete images from moderate image tab
  *
- * @param viewModel
+ * @param viewModel Given by Hilt; loads the images, tracks selection, and deletes images
  */
 @Composable
 fun AdminImagesList(

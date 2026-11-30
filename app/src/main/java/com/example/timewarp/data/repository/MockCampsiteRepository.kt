@@ -10,12 +10,22 @@ import jakarta.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
+/*
+ * In-memory CampsiteRepository with two sample campsites. Used for trying screens
+ * (e.g. Browse) without Firestore. Only listing and filtering work; the other functions
+ * are not implemented yet.
+ */
+
 /**
- * NEEDS_DOCUMENTATION
+ * Mock implementation of [CampsiteRepository] with two fixed campsites in Jasper and
+ * Banff. Nothing is saved: the same two campsites are returned every time.
  */
 class MockCampsiteRepository @Inject constructor(): CampsiteRepository {
+
     /**
-     * NEEDS_DOCUMENTATION
+     * Returns the two sample campsites.
+     *
+     * @return A new list with the same two campsites every time
      */
     override suspend fun getCampsites(): MutableList<Campsite>? {
         return mutableListOf(
@@ -43,46 +53,69 @@ class MockCampsiteRepository @Inject constructor(): CampsiteRepository {
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Would add a campsite.
+     *
+     * @param campsite Campsite to add
      */
     override suspend fun createCampsite(campsite: Campsite) {
         TODO("Not yet implemented")
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Would replace a campsite.
+     *
+     * @param campsiteId ID of the campsite to edit
+     * @param campsite New campsite values
      */
     override suspend fun editCampsite(campsiteId: String, campsite: Campsite) {
         TODO("Not yet implemented")
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Would find a campsite by its ID.
+     *
+     * @param campsiteId ID of the campsite
+     * @return The campsite, or `null` if it doesn't exist
      */
     override suspend fun getCampsite(campsiteId: String): Campsite? {
         TODO("Not yet implemented")
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Would search campsites by name.
+     *
+     * @param query Text to search for
+     * @return Matching campsites
      */
     override suspend fun queryCampsites(query: String): MutableList<Campsite> {
         TODO("Not yet implemented")
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Would watch one campsite for changes.
+     *
+     * @param campsiteId ID of the campsite
+     * @return a flow emitting the campsite
      */
     override fun observeCampsite(campsiteId: String): Flow<Campsite?> = flowOf(
         TODO("Not yet implemented")
     )
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Returns the sample campsites that match the filter, using the same matching
+     * rules as the real repository.
+     *
+     * @param filter Guests, name and location to filter by
+     * @return Sample campsites matching every part of the filter
      */
     override suspend fun filterCampsites(filter: CampsiteFilter): MutableList<Campsite>? =
         getCampsites().orEmpty().filter { filter.matches(it) }.toMutableList()
 
+    /**
+     * Would delete a campsite.
+     *
+     * @param campsiteId ID of the campsite to delete
+     */
     override suspend fun deleteCampsite(campsiteId: String) {
         TODO("Not yet implemented")
     }

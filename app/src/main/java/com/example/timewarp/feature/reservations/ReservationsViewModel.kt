@@ -25,6 +25,13 @@ import java.util.concurrent.TimeUnit
 import kotlin.collections.emptyList
 import kotlinx.coroutines.Job
 
+/*
+ * Logic for Reservations screen. Loads current user's reservations,
+ * keeps them updated in real time, decides which tabs, scope, and filter
+ * each user is associated with
+ */
+
+
 /**
  * Responsible for holding all the text that can change whenever
  * the user switches between tabs.

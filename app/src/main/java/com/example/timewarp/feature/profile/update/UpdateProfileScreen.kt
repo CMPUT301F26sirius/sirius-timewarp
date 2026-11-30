@@ -11,24 +11,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -50,6 +42,12 @@ import com.example.timewarp.ui.component.BaseInputType
 import com.example.timewarp.ui.component.ImagePickerButton
 import com.example.timewarp.ui.component.RemoteImage
 import com.example.timewarp.ui.theme.TimewarpTheme
+
+/*
+ * UI for the Update Profile screen. Displays input fields for user info,
+ * has the current details, and a button to save.
+ */
+
 /**
  * Screen where we connect UpdateProfileViewModel to the UI. It collects
  * the view model's state, shows a loading message, an error, or updateProfileForm

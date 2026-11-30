@@ -2,7 +2,6 @@ package com.example.timewarp.domain.repository
 
 import com.example.timewarp.domain.model.Campsite
 import com.example.timewarp.domain.model.CampsiteFilter
-import com.example.timewarp.domain.model.Location
 import kotlinx.coroutines.flow.Flow
 
 /**

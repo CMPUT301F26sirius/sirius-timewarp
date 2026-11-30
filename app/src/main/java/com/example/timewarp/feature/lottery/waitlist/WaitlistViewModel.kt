@@ -2,20 +2,12 @@ package com.example.timewarp.feature.lottery.waitlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.timewarp.data.repository.FirebaseReservationRepository
-import com.example.timewarp.domain.model.Lottery
 import com.example.timewarp.domain.model.Reservation
 import com.example.timewarp.domain.model.ReservationState
 import com.example.timewarp.domain.model.User
-import com.example.timewarp.domain.repository.AuthRepository
-import com.example.timewarp.domain.repository.CampsiteRepository
-import com.example.timewarp.domain.repository.LotteryRepository
-import com.example.timewarp.domain.repository.RatingRepository
 import com.example.timewarp.domain.repository.ReservationRepository
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
 import com.example.timewarp.domain.usecase.ObserveUserProfileUseCase
-import com.example.timewarp.feature.lotteries.LotteryTab
-import com.example.timewarp.feature.lottery.details.LotteryDetailsState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -26,6 +18,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/*
+ * Logic for a lottery's waitlist screen. Loads the reservations still waiting in the
+ * lottery, and the name of the person behind each one, for the lottery's owner to view.
+ */
 
 /**
  * [WaitlistState] State of the ui
@@ -51,6 +48,7 @@ sealed interface WaitlistState {
  *
  * @param reservationRepository reservation Repo to pull reservations from
  * @param observeCurrentUser Gets current user to get owned Lotteries
+ * @param observeUserProfile Looks up each waiting user's name
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

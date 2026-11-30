@@ -14,6 +14,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/*
+ * Logic for registering this device. Signs the device in anonymously, then creates a
+ * user record with the chosen user type (or reuses the existing one if this device has
+ * already registered).
+ */
+
 /**
  * [RegistrationState] State of the ui
  */
@@ -31,6 +37,9 @@ sealed interface RegistrationState {
  * for fetching an anonymous user id.
  *
  * Once a user id is obtained, user type is pushed to the user repository.
+ *
+ * @param authRepository Signs the device in and gives its user ID
+ * @param userRepository Looks up or creates the user record
  */
 @HiltViewModel
 class RegistrationViewModel @Inject constructor(

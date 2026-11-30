@@ -34,7 +34,18 @@ import com.example.timewarp.feature.reservation.make.MakeReservationScreen
 import com.example.timewarp.feature.reservations.ReservationsScreen
 import com.example.timewarp.navigation.Screen
 
+/*
+ * The app's navigation map. Lists every screen and the route that opens it, and starts
+ * the app on the Startup screen.
+ */
 
+/**
+ * Responsible for connecting every route to its screen. Each screen gets the same
+ * [navController], so any screen can open any other.
+ *
+ * Static routes need no extra information (e.g. "browse"). Dynamic routes end in an ID,
+ * e.g. "lottery/details/abc123", which is passed to the screen.
+ */
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()

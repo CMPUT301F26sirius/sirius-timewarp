@@ -21,6 +21,10 @@ import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for the Alerts tab.
+ */
+
 /**
  * This function displays an "Admin" tab for the user whose role is admin under the alerts button
  *

@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/*
+ * In-memory CampsiteRepository for instrumented tests. Tests add campsites with
+ * addCampsite and reset with clear, so each test controls exactly which campsites exist.
+ */
+
 /**
  * Fake implementation of [CampsiteRepository].
  *
@@ -19,35 +24,48 @@ class FakeCampsiteRepository @Inject constructor() : CampsiteRepository {
     private val campsites = MutableStateFlow<Map<String, Campsite>>(emptyMap())
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Returns every stored campsite.
+     *
+     * @return all campsites in the fake collection.
      */
     override suspend fun getCampsites(): MutableList<Campsite>? {
         return campsites.value.values.toMutableList()
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Stores a campsite, replacing any with the same ID.
+     *
+     * @param campsite campsite to store.
      */
     override suspend fun createCampsite(campsite: Campsite) {
         campsites.value = campsites.value + (campsite.campsiteId to campsite)
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Replaces the campsite with [campsiteId].
+     *
+     * @param campsiteId ID of the campsite to replace.
+     * @param campsite the new campsite data.
      */
     override suspend fun editCampsite(campsiteId: String, campsite: Campsite) {
         campsites.value = campsites.value + (campsiteId to campsite)
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Retrieves a campsite by ID.
+     *
+     * @param campsiteId ID of the campsite.
+     * @return the campsite, or `null` when it does not exist.
      */
     override suspend fun getCampsite(campsiteId: String): Campsite? {
         return campsites.value[campsiteId]
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Finds campsites whose name contains [query], ignoring case.
+     *
+     * @param query text to search for.
+     * @return matching campsites.
      */
     override suspend fun queryCampsites(query: String): MutableList<Campsite> {
         return campsites.value.values
@@ -56,14 +74,22 @@ class FakeCampsiteRepository @Inject constructor() : CampsiteRepository {
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Emits the campsite, and again whenever it is added, changed or removed.
+     *
+     * @param campsiteId ID of the campsite.
+     * @return a flow of the campsite, or `null` while it doesn't exist.
      */
     override fun observeCampsite(campsiteId: String): Flow<Campsite?> =
         campsites.map { it[campsiteId] }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Returns campsites matching every part of the filter: location in the address,
+     * enough guests, and the search text in the name (all ignoring case).
+     *
+     * @param filter location, guests and search text to filter by.
+     * @return matching campsites.
      */
+
     override suspend fun filterCampsites(filter: CampsiteFilter): MutableList<Campsite>? {
         return campsites.value.values
             .filter { campsite ->
@@ -78,14 +104,16 @@ class FakeCampsiteRepository @Inject constructor() : CampsiteRepository {
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Adds a campsite synchronously for test setup.
+     *
+     * @param campsite campsite to add.
      */
     fun addCampsite(campsite: Campsite) {
         campsites.value = campsites.value + (campsite.campsiteId to campsite)
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Removes all campsites from the fake collection.
      */
     fun clear() {
         campsites.value = emptyMap()

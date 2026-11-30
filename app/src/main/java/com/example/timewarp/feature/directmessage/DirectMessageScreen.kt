@@ -256,6 +256,13 @@ private fun DirectMessageContent(
     }
 }
 
+/**
+ * Displays one message as a chat bubble. The user's own messages sit on the right in
+ * the primary colour; the other user's sit on the left in a grey bubble.
+ *
+ * @param message The message to show
+ * @param isOutgoing True if the signed-in user sent it
+ */
 @Composable
 private fun MessageBubble(
     message: Message,
@@ -287,6 +294,7 @@ private fun MessageBubble(
     }
 }
 
+// Design view preview of messages screen
 @Preview(showBackground = true)
 @Composable
 private fun DirectMessageScreenPreview() {

@@ -6,85 +6,44 @@
 
 package com.example.timewarp.feature.lottery.create
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-
-
 import com.example.timewarp.navigation.Screen
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.DateRangePickerDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.example.timewarp.domain.model.Campsite
-import com.example.timewarp.domain.model.Period
 import com.example.timewarp.feature.lottery.form.LotteryForm
 import com.example.timewarp.feature.navigation.NavigationScreen
-import com.example.timewarp.ui.component.BaseButton
-import com.example.timewarp.ui.component.BaseInput
-import com.example.timewarp.ui.component.BaseInputType
 import com.example.timewarp.ui.theme.PitchCream
-import com.example.timewarp.ui.theme.PitchForest
-import com.example.timewarp.ui.theme.TimewarpTheme
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
-
-import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for creating a lottery from a campsite. Load's owners campsites into the lottery form
+ * saves the lottery upon clicking of submission button
+ */
 
 /**
- * [CreateLotteryScreen]
-
+ * Shows a loading spinner, an error, or the lottery form for creating a new lottery.
+ * After the lottery is saved, returns to the previous screen.
+ *
+ * @param modifier Applied to the wrapper
+ * @param campsiteId ID of the campsite the lottery is being created from
+ * @param screen Gives the title and selected bottom nav item
+ * @param navController Used to go back after the lottery is created
+ * @param viewModel Given by Hilt; loads the campsites, holds the form, and saves the lottery
  */
 @Composable
 fun CreateLotteryScreen(
@@ -143,6 +102,7 @@ fun CreateLotteryScreen(
     }
 }
 
+// Design view preview of create lottery screen
 @Preview(showBackground = true)
 @Composable
 fun CreateLotteryPreview() {

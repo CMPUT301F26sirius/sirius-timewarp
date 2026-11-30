@@ -12,6 +12,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/*
+ * Logic for the admin's Images moderation tab. Streams every uploaded image in real
+ * time, tracks which images are ticked, and deletes one or several images.
+ */
+
 /**
  * This interface is for UI state for the admin images tab
  */

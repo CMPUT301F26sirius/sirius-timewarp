@@ -11,6 +11,10 @@ import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/*
+ * Reads and writes campsites in the Firestore `campsite` collection: listing, creating,
+ * editing, deleting, filtering for Browse, and live updates for campsite details.
+ */
 
 /**
  * Firebase-backed implementation of [CampsiteRepository].
@@ -54,7 +58,6 @@ class FirebaseCampsiteRepository @Inject constructor(
      * @param campsiteId id of the campsite document to edit.
      * @param campsite Campsite object to write.
      */
-
     override suspend fun editCampsite(campsiteId: String, campsite: Campsite) {
         firestore.collection("campsite")
             .document(campsiteId)

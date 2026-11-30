@@ -51,7 +51,6 @@ import androidx.navigation.compose.rememberNavController
 import com.example.timewarp.ui.component.IconButton
 import com.example.timewarp.R
 import com.example.timewarp.domain.model.UserType
-import com.example.timewarp.feature.startup.StartupState
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.component.BaseInput
 import com.example.timewarp.ui.component.BaseInputType
@@ -61,11 +60,22 @@ import com.example.timewarp.ui.theme.TimewarpTheme
 import com.example.timewarp.ui.theme.BrandGradient
 import com.example.timewarp.ui.theme.PitchLink
 
+/*
+ * UI for registering this device. Shows the app's branded header, lets the user pick
+ * whether they're a camper, campsite owner or admin (admins enter a code), registers
+ * the device, then goes to Browse.
+ */
+
 /**
  * [RegistrationScreen]
  *
  * Displayed when the user has not registered yet. Allows them to select who they wish
  * to register as.
+ *
+ * @param modifier Applied to the Scaffold
+ * @param screen Identifies this screen
+ * @param navController Used to go to Browse after registering, or to the policy
+ * @param viewModel Given by Hilt; registers the device with the chosen user type
  */
 @Composable
 fun RegistrationScreen(

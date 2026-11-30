@@ -66,6 +66,10 @@ import com.example.timewarp.ui.component.RemoteImage
 import com.example.timewarp.ui.theme.ComponentStyles
 import com.example.timewarp.ui.theme.TimewarpTheme
 
+/*
+ * UI for registering a new campsite. Shows form, passes edits to the viewmodel, and
+ * opens the new campsite details once user saves. File also doubles as we can edit
+ */
 
 /**
  * Displays the campsite registration screen and connects the form to
@@ -397,12 +401,32 @@ internal fun CreateCampsiteForm(
 
 }
 
+/**
+ * Displays a bold heading for one section of the form
+ *
+ * @param text Heading text.
+ * @param modifier Modifier applied to the text.
+ */
 @Composable
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier, style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
 }
 
+/**
+ * Displays one labelled form field with its error message underneath.
+ * Multiline fields uses text box; other fields use [BaseInput], with number or
+ * decimal input depending on [keyboardType].
+ *
+ * @param label Text shown above the field.
+ * @param tag Test tag suffix, giving "registerCampsite_<tag>".
+ * @param value Current text in the field.
+ * @param onValueChange Called with the new text when the user types.
+ * @param isSaving True while saving; disables the field.
+ * @param error Validation message shown under the field, or null for none.
+ * @param multiline True for a taller text box, e.g. description or rules.
+ * @param keyboardType Number, decimal or plain text input.
+ */
 @Composable
 private fun RegistrationField(
     label: String,
@@ -458,7 +482,7 @@ private fun RegistrationField(
 }
 
 
-
+// Design view preview of the screen
 @Preview(showBackground = true)
 @Composable
 fun CreateCampsitePreview() {

@@ -47,6 +47,12 @@ import com.example.timewarp.ui.theme.TimewarpTheme
 import com.example.timewarp.domain.model.ReservationState
 import androidx.compose.ui.platform.testTag
 
+/*
+ * UI for reservations screen. Displays teh tabs and the scope. Shows reserved,
+ * past, pending, and canceled tabs, the filter, as well as a card for each reservation
+ */
+
+
 private val previewTabs = listOf(
     ReservationTab.Booked,
     ReservationTab.Booking,

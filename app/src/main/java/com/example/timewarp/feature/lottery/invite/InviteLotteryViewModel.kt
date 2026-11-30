@@ -11,9 +11,6 @@ import com.example.timewarp.domain.repository.ImageRepository
 import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.domain.repository.ProfileRepository
 import com.example.timewarp.domain.repository.UserRepository
-import com.example.timewarp.feature.registration.RegistrationScreen
-import com.example.timewarp.feature.registration.RegistrationState
-import com.example.timewarp.feature.registration.RegistrationViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -23,8 +20,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/*
+ * Logic for inviting editors to a lottery. Checks the current user owns one of the
+ * lottery's campsites, lists the other campsite owners and admins with their names and
+ * photos, and adds or removes them from the lottery's editors.
+ */
+
 /**
  * Information for a candidate that can be invited/revoked from the lottery
+ *
+ * @property userId ID of the user
+ * @property name "First Last", or the user's ID if they have no name
+ * @property role "Campsite owner", "Admin" or "Entrant"
+ * @property profileImage The user's photo, or null if they have none
+ * @property isEditor True if the user can currently edit the lottery
  */
 data class InviteLotteryCandidate(
     val userId: String,

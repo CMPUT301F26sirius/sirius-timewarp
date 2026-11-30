@@ -16,7 +16,10 @@ import com.example.timewarp.feature.navigation.NavigationScreen
 import com.example.timewarp.navigation.Screen
 import com.example.timewarp.ui.component.BaseButton
 
-
+/*
+ * UI for editing an existing campsite. Loads the campsite into the same form
+ * as create campsite. Passes edits to our view model.
+ */
 
 /**
  * Displays an existing campsite in the shared form so its owner can edit it.

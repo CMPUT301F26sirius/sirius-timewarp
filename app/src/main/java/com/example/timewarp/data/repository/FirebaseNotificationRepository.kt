@@ -9,6 +9,12 @@ import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/*
+ * Reads and sends notifications in the Firestore `notification` collection: a user's
+ * incoming and outgoing notifications, every notification (for admins), and sending a
+ * new one unless the recipient has turned notifications off.
+ */
+
 /**
  * Firebase-backed implementation of [NotificationRepository].
  *
@@ -21,8 +27,13 @@ class FirebaseNotificationRepository @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val userRepository: UserRepository
 ) : NotificationRepository {
+
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets the notifications exchanged between two users.
+     *
+     * @param fromUserId ID of one user.
+     * @param toUserId ID of the other user.
+     * @return Notifications between the two users.
      **/
     override suspend fun getCorrespondance(
         fromUserId: String,
@@ -93,7 +104,10 @@ class FirebaseNotificationRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets one notification by its ID.
+     *
+     * @param notificationId ID of the notification to get.
+     * @return The notification, or `null` if it doesn't exist.
      **/
     override suspend fun getNotification(notificationId: String): Notification? {
         TODO("Not yet implemented")
