@@ -1,9 +1,7 @@
 package com.example.timewarp.data.repository
 
 import com.example.timewarp.domain.model.Lottery
-import com.example.timewarp.domain.model.Rating
 import com.example.timewarp.domain.repository.LotteryRepository
-import com.example.timewarp.domain.repository.RatingRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -11,6 +9,11 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/*
+ * Reads and writes lotteries in the Firestore `lottery` collection: creating, editing,
+ * deleting, loading one or all lotteries, and live updates for a campsite's lotteries.
+ */
 
 /**
  * Firebase-backed implementation of [LotteryRepository].
@@ -49,7 +52,10 @@ class FirebaseLotteryRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets every lottery from Firestore.
+     *
+     * @return All lotteries, each with its document ID as [Lottery.lotteryId].
+     * Documents that can't be read as a Lottery are skipped.
      */
     override suspend fun getLotteries(): MutableList<Lottery>? {
         val snapshot = firestore.collection("lottery").get().await()
@@ -59,7 +65,10 @@ class FirebaseLotteryRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets one lottery from Firestore.
+     *
+     * @param lotteryId ID of the lottery document to fetch.
+     * @return The lottery, or `null` if it doesn't exist.
      */
     override suspend fun getLottery(lotteryId: String): Lottery? {
         val snapshot = firestore.collection("lottery").document(lotteryId).get().await()
@@ -67,7 +76,12 @@ class FirebaseLotteryRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Listens to every lottery that includes the given campsite, and emits the list again
+     * whenever one is created, changed or deleted. Used by the campsite details screen.
+     * The listener is removed when the flow is no longer collected.
+     *
+     * @param campsiteId ID of the campsite.
+     * @return a flow of the lotteries whose campsiteIds include that campsite.
      */
     override fun observeCampsiteLotteries(campsiteId: String): Flow<List<Lottery>> = callbackFlow {
         val listener = firestore.collection("lottery")

@@ -1,6 +1,5 @@
 package com.example.timewarp.data.repository
 
-import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.UserRepository
@@ -14,13 +13,19 @@ import javax.inject.Singleton
 import kotlin.collections.mapNotNull
 import kotlin.collections.orEmpty
 
+/*
+ * Reads and writes user accounts in the Firestore `users` collection: each user's type
+ * (entrant, campsite owner or admin) and notification setting. Each document is named
+ * after the user's ID.
+ */
+
 /**
  * Firebase-backed implementation of [UserRepository].
  *
  * Stores and retrieves users from the Firestore `users` collection.
  *
  * **Issues**
- * - Not fully implemented or documented.
+ * - getCampsiteOwners, getAdmins and getEntrants are not implemented yet.
  *
  * @property firestore Firestore instance used to access user documents.
  */
@@ -28,22 +33,29 @@ import kotlin.collections.orEmpty
 class FirebaseUserRepository @Inject constructor(
     private val firestore: FirebaseFirestore
 ) : UserRepository {
+
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets every campsite owner..
+     *
+     * @return Users whose type is CampsiteOwner
      */
     override suspend fun getCampsiteOwners(): MutableList<User>? {
         TODO("Not yet implemented")
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets every admin.
+     *
+     * @return Users whose type is Admin
      */
     override suspend fun getAdmins(): MutableList<User>? {
         TODO("Not yet implemented")
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets every entrant.
+     *
+     * @return Users whose type is Entrant
      */
     override suspend fun getEntrants(): MutableList<User>? {
         TODO("Not yet implemented")

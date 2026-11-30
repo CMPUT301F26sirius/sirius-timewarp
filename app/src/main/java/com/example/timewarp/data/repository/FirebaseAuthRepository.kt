@@ -1,18 +1,19 @@
 package com.example.timewarp.data.repository
 
-import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.repository.AuthRepository
-import com.example.timewarp.domain.repository.UserRepository
 import com.google.firebase.auth.FirebaseAuth
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/*
+ * Sign-in for the app using Firebase anonymous accounts. Each device gets its own user
+ * ID with no username or password. Also reports who is signed in, and deletes the
+ * account when a user deletes their profile.
+ */
 
 /**
  * Firebase-backed implementation of [AuthRepository].
@@ -85,7 +86,6 @@ class FirebaseAuthRepository @Inject constructor(
      *
      * @throws IllegalStateException if no user is signed in
      */
-
     override suspend fun deleteAccount() {
         val user = auth.currentUser ?: error("No user is currently signed in.")
         user.delete().await()

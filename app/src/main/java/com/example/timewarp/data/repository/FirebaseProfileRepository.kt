@@ -1,6 +1,5 @@
 package com.example.timewarp.data.repository
 
-import android.system.Os.close
 import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.repository.ProfileRepository
 import com.google.firebase.firestore.FirebaseFirestore
@@ -11,6 +10,11 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/*
+ * Reads and writes user profiles (name, email, phone, photo, interests) in the Firestore
+ * `profile` collection. Each profile's document is named after its user's ID.
+ */
 
 /**
  * Firebase-backed implementation of [ProfileRepository].
@@ -36,14 +40,20 @@ class FirebaseProfileRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Creates a new profile.
+     *
+     * @param profile Profile to create
      */
     override suspend fun createProfile(profile: Profile) {
         TODO("Not yet implemented")
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Saves a user's profile. Merges with the existing document, so only the fields in
+     * [profile] are written, and creates the document if it doesn't exist yet.
+     *
+     * @param userId ID of the user whose profile to save; also the document name
+     * @param profile New profile values
      */
     override suspend fun editProfile(userId: String, profile: Profile) {
         profiles.document(userId)
@@ -52,7 +62,10 @@ class FirebaseProfileRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Gets one user's profile.
+     *
+     * @param userId ID of the user
+     * @return Their profile, or `null` if they don't have one
      */
     override suspend fun getProfile(userId: String): Profile? {
         val snapshot = profiles.document(userId).get().await()
@@ -64,7 +77,11 @@ class FirebaseProfileRepository @Inject constructor(
     }
 
     /**
-     * NEEDS_DOCUMENTATION
+     * Listens to one user's profile and emits it every time it changes. The listener is
+     * removed when the flow is no longer collected.
+     *
+     * @param userId ID of the user
+     * @return a flow emitting their profile, or `null` while they don't have one
      */
     override fun observeProfile(userId: String): Flow<Profile?> = callbackFlow {
         val listener = firestore.collection("profile")
@@ -88,6 +105,11 @@ class FirebaseProfileRepository @Inject constructor(
         }
     }
 
+    /**
+     * Permanently deletes a user's profile document.
+     *
+     * @param userId ID of the user whose profile to delete
+     */
     override suspend fun deleteProfile(userId: String) {
         profiles.document(userId).delete().await()
     }
