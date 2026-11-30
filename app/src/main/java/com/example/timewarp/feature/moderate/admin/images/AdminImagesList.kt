@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
@@ -32,6 +35,7 @@ import com.example.timewarp.domain.model.Image
 import com.example.timewarp.feature.moderate.admin.AdminBrowseList
 import com.example.timewarp.ui.component.BaseButton
 import com.example.timewarp.ui.component.BaseButtonType
+import com.example.timewarp.ui.component.RemoteImage
 import com.example.timewarp.ui.theme.PitchForest
 
 /*
@@ -114,8 +118,15 @@ fun AdminImagesList(
                         onCheckedChange = {viewModel.toggleSelected(image.imageId)},
                         modifier = Modifier.testTag("admin_image_select_${image.imageId}")
                     )
+                    RemoteImage(
+                        image = image,
+                        modifier = Modifier
+                            .size(88.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .testTag("admin_image_content_${image.imageId}")
+                    )
                     Column(
-                        Modifier.padding(10.dp),
+                        Modifier.weight(1f).padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(

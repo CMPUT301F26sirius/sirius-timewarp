@@ -27,7 +27,7 @@ sealed interface NotificationsTab {
     }
 
     data object AllNotifications: NotificationsTab {
-        override val label = "All Notifications"
+        override val label = "Admin View"
         override val key = "AllNotifications"
     }
 
