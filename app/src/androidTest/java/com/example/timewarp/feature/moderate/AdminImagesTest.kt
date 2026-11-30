@@ -122,6 +122,8 @@ class AdminImagesTest {
         openImagesTab()
         composeRule.onNodeWithTag("admin_image_item_image-1").assertIsDisplayed()
         composeRule.onNodeWithTag("admin_image_item_image-2").assertIsDisplayed()
+        composeRule.onNodeWithTag("admin_image_content_image-1").assertIsDisplayed()
+        composeRule.onNodeWithTag("admin_image_content_image-2").assertIsDisplayed()
         scenario.close()
     }
 

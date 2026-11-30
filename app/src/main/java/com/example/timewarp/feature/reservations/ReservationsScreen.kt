@@ -114,7 +114,8 @@ fun ReservationsScreen(
                     reservationClick = {item ->
                         // Winners who haven't reserved yet go to make-reservation; everything else to manage.
                         val route = if (s.selectedScope == ReservationToDisplay.Mine && item.canMakeReservation) {
-                            Screen.MakeReservation.createRoute(item.reservationId)
+//                            Screen.MakeReservation.createRoute(item.reservationId)
+                            Screen.ReservationDetails.createRoute(item.reservationId)
                         } else {
                             Screen.ReservationDetails.createRoute(item.reservationId)
                         }

@@ -52,7 +52,7 @@ sealed class LotteryTab(
 ) {
     // Lotteries the user won but hasn't booked yet
     data object Entered : LotteryTab(
-        label = "Entered",
+        label = "Pending",
         heading = "You Won!",
         emptyHeading = "Nothing booked yet!",
         states = setOf(ReservationState.Pending),
@@ -60,7 +60,7 @@ sealed class LotteryTab(
 
     // Lotteries te user is waiting on
     data object Waitlisted : LotteryTab(
-        label = "Booking",
+        label = "Waiting",
         heading = "There is still a chance!",
         emptyHeading = "You haven't booked yet!",
         states = setOf(ReservationState.Waitlisted),
@@ -243,7 +243,9 @@ class LotteriesViewModel @Inject constructor(
             state = reservationState,
             title = title,
             subtitle = "${lottery.winnerCount} Winners - $peopleWaiting People Waiting",
-            dateText = if (daysAgo.isEmpty()) "" else "Drawn $daysAgo",
+//            dateText = if (daysAgo.isEmpty()) "" else "Drawn $daysAgo",
+//            This was not implemented correct. Deprecated.
+            dateText = "",
         )
     }
 

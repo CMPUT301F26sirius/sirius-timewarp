@@ -180,10 +180,10 @@ class LotteriesTest {
     fun enteredTabShowsPendingEntries() {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         openLotteries()
-        composeRule.waitUntil(5_000) { cardBadgeCount("ENTERED") == 2 }
+        composeRule.waitUntil(5_000) { cardBadgeCount("PENDING") == 2 }
 
-        assertEquals(2, cardBadgeCount("ENTERED"))
-        assertEquals(0, cardBadgeCount("BOOKING"))
+        assertEquals(2, cardBadgeCount("PENDING"))
+        assertEquals(0, cardBadgeCount("WAITING"))
         scenario.close()
     }
 
@@ -192,13 +192,13 @@ class LotteriesTest {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         openLotteries()
         composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("Booking").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Waiting").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Booking").performClick()
-        composeRule.waitUntil(5_000) { cardBadgeCount("BOOKING") == 2 }
+        composeRule.onNodeWithText("Waiting").performClick()
+        composeRule.waitUntil(5_000) { cardBadgeCount("WAITING") == 2 }
 
-        assertEquals(2, cardBadgeCount("BOOKING"))
-        assertEquals(0, cardBadgeCount("ENTERED"))
+        assertEquals(2, cardBadgeCount("WAITING"))
+        assertEquals(0, cardBadgeCount("PENDING"))
         scenario.close()
     }
 }

@@ -1,5 +1,6 @@
 package com.example.timewarp.feature.reservations
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.timewarp.core.util.DayFormatter
@@ -7,6 +8,7 @@ import com.example.timewarp.domain.model.Reservation
 import com.example.timewarp.domain.model.ReservationState
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.CampsiteRepository
+import com.example.timewarp.domain.repository.LotteryRepository
 import com.example.timewarp.domain.repository.ProfileRepository
 import com.example.timewarp.domain.repository.ReservationRepository
 import com.example.timewarp.domain.usecase.ObserveCurrentUserUseCase
@@ -161,6 +163,7 @@ data class ReservationItem(
     val hasEnded: Boolean = false,
     val isMine: Boolean = true,
     val isAtMyCamp: Boolean = false,
+    val campsiteIds: Set<String> = setOf(campsiteId),
 )
 
 // interface for everything reservation screen is allowed to show
@@ -191,7 +194,7 @@ sealed interface ReservationsState {
                     val inScope = when (selectedScope) {
                         ReservationToDisplay.Mine -> item.isMine
                         ReservationToDisplay.AtMyCamps -> item.isAtMyCamp &&
-                                (selectedCampsiteId == null || item.campsiteId == selectedCampsiteId)
+                                (selectedCampsiteId == null || selectedCampsiteId in item.campsiteIds)
                     }
                     val inTab = item.state in selectedTab.states
 
@@ -225,6 +228,7 @@ sealed interface ReservationsState {
 @HiltViewModel
 class ReservationsViewModel @Inject constructor(
     private val campsiteRepository: CampsiteRepository,
+    private val lotteryRepository: LotteryRepository,
     private val reservationRepository: ReservationRepository,
     private val profileRepository: ProfileRepository,
     private val observeCurrentUser: ObserveCurrentUserUseCase
@@ -318,9 +322,16 @@ class ReservationsViewModel @Inject constructor(
                     return@launch
                 }
 
-                val myCampsites = campsiteRepository.getCampsites().orEmpty()
-                    .filter { it.ownerUserId == user.userId }
+                val allCampsites = campsiteRepository.getCampsites().orEmpty()
+                val campsiteNames = allCampsites.associate { it.campsiteId to it.name }
+                val myCampsites = allCampsites.filter { it.ownerUserId == user.userId }
                 val myCampsiteIds = myCampsites.map { it.campsiteId }.toSet()
+                val lotteryCampsiteIds = if (user.userType == UserType.Entrant) {
+                    emptyMap<String, Set<String>>()
+                } else {
+                    lotteryRepository.getLotteries().orEmpty()
+                        .associate { it.lotteryId to it.campsiteIds.toSet() }
+                }
 
 
                 reservationRepository.observeReservations().collect { allReservations ->
@@ -328,38 +339,51 @@ class ReservationsViewModel @Inject constructor(
                     // Each mode decides which reservations to show
                     val reservations = when (user.userType) {
                         UserType.Entrant -> allReservations.filter { it.userId == user.userId }
-                        UserType.CampsiteOwner -> allReservations.filter { it.userId == user.userId ||
-                                it.campsiteId in myCampsiteIds }
-                        UserType.Admin -> allReservations.filter { it.userId == user.userId ||
-                                it.campsiteId in myCampsiteIds }
+                        UserType.CampsiteOwner, UserType.Admin -> allReservations.filter { reservation ->
+                            reservation.userId == user.userId ||
+                                reservation.campsiteId in myCampsiteIds ||
+                                lotteryCampsiteIds[reservation.lotteryId].orEmpty()
+                                    .any { it in myCampsiteIds }
+                        }
 
                     }.sortedByDescending { it.timestamp }
 
                     val today = DayFormatter.fromMillis(System.currentTimeMillis())
 
                     val items = reservations.map { reservation ->
-                        val isAtMyCamp = reservation.campsiteId in myCampsiteIds
+                        val associatedCampsiteIds = when {
+                            reservation.campsiteId in myCampsiteIds -> setOf(reservation.campsiteId)
+                            else -> lotteryCampsiteIds[reservation.lotteryId].orEmpty()
+                                .intersect(myCampsiteIds)
+                        }
+                        val isAtMyCamp = associatedCampsiteIds.isNotEmpty()
+                        val campsiteName = campsiteNames[reservation.campsiteId]
+                            ?: associatedCampsiteIds.mapNotNull(campsiteNames::get)
+                                .joinToString(", ")
+                                .ifBlank { null }
                         reservation.toItem(
-                            campsiteName = campsiteRepository.getCampsite(reservation.campsiteId)?.name,
+                            campsiteName = campsiteName,
                             canMakeReservation = reservation.userId == user.userId &&
                                     reservation.reservationState == ReservationState.Pending,
                             isMine = reservation.userId == user.userId,
                             isAtMyCamp = isAtMyCamp,
+                            campsiteIds = associatedCampsiteIds,
                             guestName = if (isAtMyCamp) guestName(reservation.userId) else "",
                             today = today,
                         )
                     }
 
-
-                    _state.value = ReservationsState.Content(
-                        items = items,
-                        myCampsites = myCampsites.map {
-                            CampsiteOption(it.campsiteId, it.name.ifBlank { "Campsite" })
-                        },
-                    )
+                    _state.update { current ->
+                        (current as? ReservationsState.Content ?: ReservationsState.Content()).copy(
+                            items = items,
+                            myCampsites = myCampsites.map {
+                                CampsiteOption(it.campsiteId, it.name.ifBlank { "Campsite" })
+                            },
+                        )
+                    }
                 }
             } catch (e: Exception) {
-                _state.value = ReservationsState.Error("Unable to load reservations")
+                _state.value = ReservationsState.Error("Unable to load reservations ${e.message}")
             }
         }
     }
@@ -380,6 +404,7 @@ class ReservationsViewModel @Inject constructor(
         canMakeReservation: Boolean,
         isMine: Boolean,
         isAtMyCamp: Boolean,
+        campsiteIds: Set<String>,
         guestName: String,
         today: Int,
     ): ReservationItem {
@@ -401,6 +426,7 @@ class ReservationsViewModel @Inject constructor(
             hasEnded = checkOut != null && checkOut < today,
             isMine = isMine,
             isAtMyCamp = isAtMyCamp,
+            campsiteIds = campsiteIds.ifEmpty { setOf(campsiteId) },
         )
     }
 

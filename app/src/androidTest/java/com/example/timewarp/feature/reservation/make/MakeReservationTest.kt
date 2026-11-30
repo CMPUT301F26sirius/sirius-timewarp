@@ -153,6 +153,11 @@ class MakeReservationTest {
         composeRule.onNodeWithTag("reservation_$reservationId").performClick()
 
         composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithTag("make_reservation_button").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("make_reservation_button").performClick()
+
+        composeRule.waitUntil(5_000) {
             composeRule.onAllNodesWithTag("confirm_reservation_button").fetchSemanticsNodes().isNotEmpty()
         }
         return scenario
@@ -346,9 +351,9 @@ class MakeReservationTest {
                     ReservationState.Declined
         }
 
-        // Back on the Reservations screen it came from (US 01.04.03)
+        // Declining returns to the reservation details screen (US 01.04.03)
         composeRule.waitUntil(5_000) {
-            composeRule.onAllNodesWithText("PITCH/RESERVATIONS").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("PITCH/RESERVATION/DETAILS").fetchSemanticsNodes().isNotEmpty()
         }
 
         scenario.close()
