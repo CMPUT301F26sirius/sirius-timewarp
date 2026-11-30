@@ -18,14 +18,11 @@ Welcome to Timewarp, a repository hosting a campsite reservation application.
 | Hammad Zubair | Hammad-Zubair10 |
 | Robert Polishchuk  | rpolishchuk3  |
 
-## Compatibility
-- TBA
-
 ## Overview
-- TBA
+Pitch, a campsite reservation app.
 
-## Features
-- TBA
+## Documentation
+[Code Documentation]()
 
 ## Repository Wiki
 [Repository Wiki](https://github.com/CMPUT301F26sirius/sirius-timewarp/wiki)
