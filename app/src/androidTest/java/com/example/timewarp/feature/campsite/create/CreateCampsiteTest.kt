@@ -1,6 +1,8 @@
 package com.example.timewarp.feature.campsite.create
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.timewarp.MainActivity
@@ -72,6 +75,30 @@ class CreateCampsiteTest {
         composeRule.onNodeWithTag("campsiteImagePicker").assertIsDisplayed()
     }
 
+    /** An admin can register a campsite from the same form as an owner. */
+    @Test
+    fun admin_canRegisterCampsite() {
+        (userRepository as FakeUserRepository).addUser(
+            User(userId = OWNER_ID, userType = UserType.Admin)
+        )
+        openRegistrationScreen()
+
+        enterField("name", "Admin campsite")
+        enterField("address", "Jasper, AB")
+        enterField("description", "A campsite registered by an admin.")
+        enterField("maxGuests", "4")
+        enterField("costPerNight", "45")
+        composeRule.onNodeWithTag("registerCampsiteButton")
+            .performScrollTo().performClick()
+
+        waitForTag("details_name")
+        val campsite = runBlocking {
+            campsiteRepository.getCampsites().orEmpty().single()
+        }
+        assertTrue(campsite.ownerUserId == OWNER_ID)
+        assertTrue(campsite.name == "Admin campsite")
+    }
+
     /** Submitting an empty form shows a required-field error without saving. */
     @Test
     fun emptyForm_showsNameError() {
@@ -115,5 +142,14 @@ class CreateCampsiteTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private fun enterField(tag: String, value: String) {
+        composeRule.onNode(
+            hasSetTextAction() and hasAnyAncestor(
+                androidx.compose.ui.test.hasTestTag("registerCampsite_$tag")
+            ),
+            useUnmergedTree = true
+        ).performScrollTo().performTextInput(value)
     }
 }

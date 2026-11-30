@@ -103,7 +103,7 @@ data class CreateCampsiteState(
 /**
  * Manages campsite registration form values, validation, and saving.
  *
- * Confirms that the signed-in user is a campsite owner before creating a
+ * Confirms that the signed-in user is a campsite owner or admin before creating a
  * [Campsite] through [CampsiteRepository]. Exposes saving status, errors, and
  * the saved campsite ID through [state].
  *
@@ -112,7 +112,7 @@ data class CreateCampsiteState(
  * @property campsiteRepository Repository used to save the campsite.
  * @property imageRepository Uploads campsite photos and stores their metadata.
  * @property authRepository Provides the signed-in user's ID.
- * @property userRepository Provides the user record for checking owner status.
+ * @property userRepository Provides the user record for checking registration permissions.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -199,7 +199,7 @@ class CreateCampsiteViewModel @Inject constructor(
     }
 
     /**
-     * Validates the form and saves a campsite belonging to the signed-in owner.
+     * Validates the form and saves a campsite belonging to the signed-in user.
      *
      * Displays validation errors when input is invalid. If saving fails, keeps
      * the entered values and exposes an error message. On success, updates
@@ -226,9 +226,9 @@ class CreateCampsiteViewModel @Inject constructor(
             try {
                 // Check the role again when saving, even if this route was opened directly.
                 val user = userRepository.getUser(userId)
-                if (user?.userType != UserType.CampsiteOwner) {
+                if (user?.userType != UserType.CampsiteOwner && user?.userType != UserType.Admin) {
                     _state.update {
-                        it.copy(isSaving = false, saveError = "Only campsite owners can register a campsite.")
+                        it.copy(isSaving = false, saveError = "Only campsite owners and admins can register a campsite.")
                     }
                     return@launch
                 }
