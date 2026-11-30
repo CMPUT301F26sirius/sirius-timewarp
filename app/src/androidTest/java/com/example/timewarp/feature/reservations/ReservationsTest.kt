@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.timewarp.MainActivity
@@ -394,9 +395,9 @@ class ReservationsTest {
         openReservations()
         composeRule.onNodeWithTag("tab_${ReservationTab.Cancelled.label}").performClick()
         waitForTag("reservation_r1")
-        composeRule.onNodeWithTag("reservation_r1").assertIsDisplayed()
-        composeRule.onNodeWithTag("reservation_r2").assertIsDisplayed()
-        composeRule.onNodeWithTag("reservation_r3").assertIsDisplayed()
+        composeRule.onNodeWithTag("reservation_r1").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("reservation_r2").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("reservation_r3").performScrollTo().assertIsDisplayed()
         scenario.close()
     }
 
@@ -618,9 +619,9 @@ class ReservationsTest {
         openAtMyCamps()
         composeRule.onNodeWithTag("tab_${ReservationTab.Cancelled.label}").performClick()
         waitForTag("reservation_cancelled")
-        composeRule.onNodeWithTag("reservation_cancelled").assertIsDisplayed()
-        composeRule.onNodeWithTag("reservation_declined").assertIsDisplayed()
-        composeRule.onNodeWithTag("reservation_rejected").assertIsDisplayed()
+        composeRule.onNodeWithTag("reservation_cancelled").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("reservation_declined").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("reservation_rejected").performScrollTo().assertIsDisplayed()
         scenario.close()
     }
 
