@@ -1,6 +1,5 @@
 package com.example.timewarp.data.repository
 
-import com.example.timewarp.domain.model.Campsite
 import com.example.timewarp.domain.model.Lottery
 import com.example.timewarp.domain.repository.LotteryRepository
 import kotlinx.coroutines.flow.Flow
@@ -64,5 +63,14 @@ class FakeLotteryRepository @Inject constructor() : LotteryRepository {
      */
     fun clear() {
         lotteries.value = emptyList()
+    }
+
+    /**
+     * This function removes a lottery
+     *
+     * @param lotteryId id of the campsite document to remove
+     */
+    override suspend fun deleteLottery(lotteryId: String) {
+        lotteries.value = lotteries.value.filter { it.lotteryId != lotteryId }
     }
 }
