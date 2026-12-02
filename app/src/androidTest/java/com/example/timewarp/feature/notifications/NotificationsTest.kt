@@ -15,12 +15,15 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.timewarp.MainActivity
 import com.example.timewarp.data.repository.FakeAuthRepository
 import com.example.timewarp.data.repository.FakeNotificationRepository
+import com.example.timewarp.data.repository.FakeProfileRepository
 import com.example.timewarp.data.repository.FakeUserRepository
 import com.example.timewarp.domain.model.Notification
+import com.example.timewarp.domain.model.Profile
 import com.example.timewarp.domain.model.User
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.NotificationRepository
+import com.example.timewarp.domain.repository.ProfileRepository
 import com.example.timewarp.domain.repository.UserRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -47,6 +50,9 @@ class NotificationsTest {
 
     @Inject
     lateinit var userRepository: UserRepository
+
+    @Inject
+    lateinit var profileRepository: ProfileRepository
 
     @Inject
     lateinit var notificationRepository: NotificationRepository
@@ -79,6 +85,9 @@ class NotificationsTest {
         (userRepository as FakeUserRepository).addUser(
             User(userId = adminId, userType = UserType.Admin )
         )
+        val profiles = profileRepository as FakeProfileRepository
+        profiles.addProfile(Profile(userId = ownerId, firstName = "Owner", lastName = "Name"))
+        profiles.addProfile(Profile(userId = entrantId, firstName = "Entrant", lastName = "Name"))
 
         val notificationRepository = notificationRepository as FakeNotificationRepository
         notificationRepository.addNotification(
@@ -86,6 +95,14 @@ class NotificationsTest {
                 notificationId = notificationId,
                 notification = notificationContent,
                 fromUserId = ownerId,
+                toUserId = entrantId,
+            )
+        )
+        notificationRepository.addNotification(
+            Notification(
+                notificationId = "system-notification-id",
+                notification = "System notification",
+                fromUserId = "system",
                 toUserId = entrantId,
             )
         )
@@ -143,6 +160,25 @@ class NotificationsTest {
         composeRule.onNodeWithTag(outgoingTab).performClick()
         waitForText(notificationContent)
         composeRule.onNodeWithText("other content").assertDoesNotExist()
+    }
+
+    @Test fun outgoingNotificationsDisplaySenderAndRecipientNames() {
+        (authRepository as FakeAuthRepository).setCurrentUserId(ownerId)
+        openNotificationsScreen()
+        waitForTag(outgoingTab)
+        composeRule.onNodeWithTag(outgoingTab).performClick()
+        waitForText(notificationContent)
+
+        composeRule.onNodeWithText("Sender: Owner Name").assertIsDisplayed()
+        composeRule.onNodeWithText("Recipient: Entrant Name").assertIsDisplayed()
+    }
+
+    @Test fun systemSenderDisplaysSystem() {
+        (authRepository as FakeAuthRepository).setCurrentUserId(entrantId)
+        openNotificationsScreen()
+        waitForText("System notification")
+
+        composeRule.onNodeWithText("Sender: System").assertIsDisplayed()
     }
 
     @Test fun checkAdminNotifications() {

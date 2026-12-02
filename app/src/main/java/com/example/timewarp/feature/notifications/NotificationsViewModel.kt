@@ -140,6 +140,8 @@ class NotificationsViewModel @Inject constructor(
      * @param userId ID of user to get name of
      */
     private suspend fun getNameForUser(userId: String): String {
+        if (userId == "system") return "System"
+
         val profile = observeUserProfile(userId)
             .catch { emit(null) }
             .first()
@@ -156,7 +158,9 @@ class NotificationsViewModel @Inject constructor(
     private suspend fun linkNames(state: NotificationsState): NotificationsState {
         if (state !is NotificationsState.Content) return state
 
-        val notification = state.incomingNotifications.orEmpty() + state.incomingNotifications.orEmpty() + state.allNotifications.orEmpty()
+        val notification = state.incomingNotifications.orEmpty() +
+            state.outgoingNotifications.orEmpty() +
+            state.allNotifications.orEmpty()
         val userIds = notification.flatMap { listOf(it.fromUserId, it.toUserId) }.distinct()
         return state.copy(usersNames = userIds.associateWith { getNameForUser(it) })
     }
