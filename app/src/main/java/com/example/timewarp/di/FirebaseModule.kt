@@ -1,7 +1,9 @@
 package com.example.timewarp.di
 
+import com.example.timewarp.BuildConfig
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.storage.FirebaseStorage
 import dagger.Module
 import dagger.Provides
@@ -23,7 +25,14 @@ object FirebaseModule {
     @Provides
     @Singleton
     fun provideFirebaseFirestore(): FirebaseFirestore {
-        return FirebaseFirestore.getInstance()
+        return FirebaseFirestore.getInstance().apply {
+            if (BuildConfig.DEBUG) {
+                useEmulator("10.0.2.2", 8080)
+                firestoreSettings = FirebaseFirestoreSettings.Builder()
+                    .setPersistenceEnabled(false)
+                    .build()
+            }
+        }
     }
 
     /**
@@ -34,7 +43,9 @@ object FirebaseModule {
     @Provides
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth {
-        return FirebaseAuth.getInstance()
+        return FirebaseAuth.getInstance().apply {
+            if (BuildConfig.DEBUG) useEmulator("10.0.2.2", 9099)
+        }
     }
 
     /**
@@ -45,6 +56,8 @@ object FirebaseModule {
     @Provides
     @Singleton
     fun provideFirebaseStorage(): FirebaseStorage {
-        return FirebaseStorage.getInstance()
+        return FirebaseStorage.getInstance().apply {
+            if (BuildConfig.DEBUG) useEmulator("10.0.2.2", 9199)
+        }
     }
 }
