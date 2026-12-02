@@ -1,0 +1,19 @@
+{
+  "name": "images/47a0601d-cb02-4384-9809-5d68f2b2ca2e",
+  "bucket": "timewarp-a1a7b.firebasestorage.app",
+  "metageneration": 1,
+  "generation": 1796188708439,
+  "contentType": "application/octet-stream",
+  "storageClass": "STANDARD",
+  "contentDisposition": "inline",
+  "downloadTokens": [
+    "3c917556-b6b9-485b-8d01-3c4490067682"
+  ],
+  "etag": "D3C9NZey3Ar6ixHRT77VqOKNO8Q",
+  "customMetadata": {},
+  "timeCreated": "2026-12-02T05:18:28.440Z",
+  "updated": "2026-12-02T05:18:28.440Z",
+  "size": 203865,
+  "md5Hash": "BEkDeKQK3ZMIRw3sduS5kw==",
+  "crc32c": "3027104762"
+}
