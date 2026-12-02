@@ -1,190 +1,82 @@
-# Firebase Local Emulator Setup
+# Local Firebase Emulators
 
-This guide explains how to run Timewarp with Firebase emulators locally on your development machine.
-
-## Overview
-
-The Firebase Local Emulator Suite emulates:
-- **Firebase Authentication** (port 9099) — anonymous user accounts
-- **Cloud Firestore** (port 8080) — database collections and documents
-- **Cloud Storage** (port 9199) — image files
-- **Emulator UI** (port 4000) — visual inspection and management of all data
-
-The app automatically connects to emulators in **debug builds** and to production Firebase in **release builds**.
-
-## Prerequisites
-
-- **Node.js 18+** — `node --version` to verify
-- **Java 21+** — Android Studio's bundled Java works
-- **Firebase CLI** — installed globally (provided)
+The Firebase Local Emulator Suite runs Authentication, Firestore, and Storage on your computer. Debug builds of the app connect to these local services; release builds use the configured Firebase project.
 
 ## Quick Start
 
-### First Run: Create Seed Data
+1. Install the [dependencies](#dependencies).
+2. From the repository root, start the emulators with the saved data:
 
-```bash
-# Start emulators and prepare for data population
-./scripts/emulate.sh
-```
+   ```bash
+   ./scripts/start-with-seed.sh
+   ```
 
-1. Start an Android Studio emulator, then forward the emulator service ports:
+   If you don't have saved data yet, create it first with [`edit-seed.sh`](../scripts/edit-seed.sh).
+
+3. Start an Android Studio phone emulator. In another terminal, forward the Firebase ports:
+
    ```bash
    ./scripts/connect-emulator.sh
    ```
 
-2. Build and run the app on that emulator from Android Studio. Use it to register, create campsites, lotteries, and reservations.
+4. Run the app's **debug** build on that Android emulator.
+5. Open the [Emulator UI](http://localhost:4000) to inspect data.
 
-3. When done, press **Ctrl+C** in the Firebase terminal. Data is **automatically saved** to `firebase-seed-data/`.
+Stop the Firebase emulators with Ctrl+C in the terminal running them.
 
-### Subsequent Runs: Use Seed Data
+## Run with Data
 
-```bash
-# Start with the saved seed data (read-only)
-./scripts/seed.sh
-```
+`start-with-seed.sh` imports the saved data from `firebase-seed-data/`. Changes made during this session are temporary and are **not exported** when you stop the emulators. They may affect what you see until the next restart, which reloads the saved data.
 
-This runs emulators in **read-only mode** — changes made in the app are **not saved** when you stop the emulators. This is ideal for:
-- **Development** — consistent, reproducible test data
-- **Demo** — showing fixed app state without accidents
-- **CI/CD** — automated testing with predictable data
+The Android emulator forwarding is per device. If you restart or reconnect the Android emulator, run `./scripts/connect-emulator.sh` again.
 
-### Edit Seed Data
+## Seed or Edit Data
 
-To modify seed data, use the edit mode script:
+Run this when you want to create an initial dataset or keep changes made during a session:
 
 ```bash
-./scripts/emulate.sh
+./scripts/edit-seed.sh
 ```
 
-Changes made in the app will be saved when you press **Ctrl+C**.
+Use the app or Emulator UI to add, change, or remove test data. Stop the emulators with Ctrl+C; the script exports the resulting Auth, Firestore, and Storage data to `firebase-seed-data/`. The next run of `start-with-seed.sh` loads that saved dataset.
 
-## Project Configuration
+The seed directory is local development data. Only share or commit it if it contains safe, non-sensitive test data.
 
-| Setting | Value |
-|---------|-------|
-| **Project ID** | `timewarp-a1a7b` |
-| **Config File** | `firebase.emulator.json` |
-| **Seed Data** | `firebase-seed-data/` |
-| **Java** | Android Studio bundled (auto-set by scripts) |
+## View Data
 
-## Viewing Data
+While the emulators are running, open the [Firebase Emulator UI](http://localhost:4000):
 
-While emulators are running, open **http://localhost:4000** in your browser:
-
-### Authentication Tab
-View all registered users (anonymous accounts in this app).
-
-### Firestore Tab
-Inspect collections:
-- `users` — user profiles
-- `campsite` — campsite listings
-- `lottery` — lottery entries
-- `reservation` — campsite reservations
-- `notification` — user notifications
-- `rating` — campsite ratings
-- `message` — user messages
-- `images` — image metadata
-
-### Storage Tab
-View uploaded images and their files.
+- **Authentication** — emulator accounts
+- **Firestore** — collections and documents
+- **Storage** — uploaded files
 
 ## Debug Account Switching
 
-In debug builds, the Account screen includes a **Debug account** dropdown. It defaults to the configured campsite owner UID (`VetUGtgcgJIZlt6ldRVgSHz5eapG`). Entrant and Admin options are visible but disabled until their user IDs are configured in `FirebaseAuthRepository`.
+In debug builds, the Account screen has a debug-account selector for viewing the app as a configured user. This changes the app's selected user ID, not the underlying Firebase Auth account. Only use it with local emulator data; debug emulator rules are intentionally permissive.
 
-This switches the app's selected user ID only; it does not switch the underlying Firebase Auth account. The local emulator's permissive rules allow this for development. Deleting while impersonating removes the selected app user's profile and related data, then clears the selection while keeping the underlying anonymous Firebase Auth account signed in.
+## Clear or Export Data
 
-## Common Tasks
-
-### Clear All Data
+To clear the saved dataset, stop the emulators and remove the local seed directory:
 
 ```bash
-# Delete the seed data directory
-rm -rf firebase-seed-data/
-
-# Start fresh
-./scripts/emulate.sh
+rm -rf firebase-seed-data
 ```
 
-### Export Data for Sharing
+The next `edit-seed.sh` run starts with empty emulator data; use the app to create a new dataset. To export or update the seed, run `edit-seed.sh` and stop it with Ctrl+C. The exported data is stored in `firebase-seed-data/`.
 
-Seed data is stored in `firebase-seed-data/` as JSON. Commit this to git for team collaboration:
+## Dependencies
 
-```bash
-git add firebase-seed-data/
-git commit -m "Add Firebase seed data"
-```
+- **Node.js 18 or later** — install from [nodejs.org](https://nodejs.org/); npm is included.
+- **Java 21 or later** — Android Studio's bundled runtime is suitable. The Firebase scripts expect Android Studio at `/Applications/Android Studio.app`.
+- **Firebase CLI** — install once from a terminal:
 
-**Note:** Only commit non-sensitive test data. Never commit production user information.
+  ```bash
+  npm install -g firebase-tools
+  ```
 
-### Run App Against Production
+- **Android Studio and Android SDK Platform-Tools** — install Android Studio from [developer.android.com/studio](https://developer.android.com/studio). Use **Tools → SDK Manager → SDK Tools** to install Platform-Tools (`adb`), and ensure `adb` is available on your PATH.
 
-Release builds automatically connect to production Firebase:
-
-```bash
-# Android Studio: Build → Select Release
-# Or via gradle: ./gradlew assembleRelease
-```
-
-Debug builds always use emulators when installed.
-
-## Troubleshooting
-
-### Emulators Won't Start
-```
-Error: JAVA_HOME not set or Java not found
-```
-The scripts automatically use Android Studio's Java. Ensure Android Studio is installed at `/Applications/Android Studio.app`.
-
-### App Can't Connect to Emulators
-- Ensure Firebase emulators are running: http://localhost:4000 should load.
-- Start the Android Studio emulator, then run `./scripts/connect-emulator.sh`.
-- Run the app as a **debug build** from Android Studio.
-- If you just changed the emulator configuration, rebuild and reinstall the debug app.
-- ADB forwarding is per-device and is removed when the emulator disconnects; rerun the helper after reconnecting.
-- This setup is for an Android Studio emulator. A physical phone needs a different host address and network/firewall setup.
-
-### Cleartext Traffic Errors
-Debug builds include a network security policy allowing HTTP (cleartext) traffic to the local emulator endpoints. This is **debug-only** and not used in release builds.
-
-### Data Isn't Persisting
-If using `./scripts/seed.sh`, data is intentionally **read-only**. Use `./scripts/emulate.sh` to save changes.
-
-## Technical Details
-
-### How Emulator Detection Works
-
-The app checks `BuildConfig.DEBUG` at initialization:
-
-```kotlin
-// In FirebaseModule.kt
-if (BuildConfig.DEBUG) {
-    firestore.useEmulator("127.0.0.1", 8080)
-    auth.useEmulator("127.0.0.1", 9099)
-    storage.useEmulator("127.0.0.1", 9199)
-}
-```
-
-Android's `adb reverse` forwards these device loopback ports to the Mac. This keeps the Firebase emulators bound to local interfaces instead of exposing the permissive development rules to other devices on the network.
-
-### Security Rules
-
-The local emulator rules (in `firestore.emulator.rules` and `storage.emulator.rules`) are **permissive for development**:
-
-```
-match /{document=**} {
-  allow read, write: if true;
-}
-```
-
-Production rules (deployed via Firebase Console) are separate and secure.
-
-## Next Steps
-
-- Run `./scripts/emulate.sh` to create your first seed dataset
-- Run `./scripts/connect-emulator.sh` after starting the Android emulator
-- Browse **http://localhost:4000** to understand the data structure
-- Use `./scripts/seed.sh` during development for fast, consistent iterations
+Check the CLI installation with `firebase --version`.
 
 ## References
 

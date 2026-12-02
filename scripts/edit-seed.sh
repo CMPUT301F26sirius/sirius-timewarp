@@ -1,6 +1,6 @@
 #!/bin/bash
-# Start Firebase emulators with editable data (exports on exit)
-# Usage: ./scripts/emulate.sh
+# Start Firebase emulators and export changes to the saved seed data on exit.
+# Usage: ./scripts/edit-seed.sh
 
 set -euo pipefail
 

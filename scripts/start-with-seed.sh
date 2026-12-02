@@ -1,6 +1,6 @@
 #!/bin/bash
-# Start Firebase emulators with read-only seed data
-# Usage: ./scripts/seed.sh
+# Start Firebase emulators with the saved seed data; changes are not exported.
+# Usage: ./scripts/start-with-seed.sh
 
 set -euo pipefail
 
@@ -15,7 +15,7 @@ PROJECT_ID="timewarp-a1a7b"
 SEED_DATA_DIR="${REPO_ROOT}/firebase-seed-data"
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
-echo -e "${BLUE}Starting Firebase emulators with seed data (read-only)...${NC}"
+echo -e "${BLUE}Starting Firebase emulators with saved seed data...${NC}"
 echo "Project ID: $PROJECT_ID"
 echo "Seed data: $SEED_DATA_DIR"
 echo ""
@@ -23,7 +23,7 @@ echo ""
 # Check if seed data exists
 if [ ! -d "$SEED_DATA_DIR" ] || [ -z "$(ls -A "$SEED_DATA_DIR" 2>/dev/null)" ]; then
     echo -e "${RED}Warning: No seed data found in $SEED_DATA_DIR${NC}"
-    echo "Starting with empty emulator. Use ./scripts/emulate.sh to populate data."
+    echo "Starting with empty emulator. Use ./scripts/edit-seed.sh to populate data."
     echo ""
     export JAVA_HOME
     export PATH="$JAVA_HOME/bin:$PATH"
@@ -45,4 +45,4 @@ fi
 echo -e "${GREEN}✓ Firebase emulators running${NC}"
 echo "UI: http://localhost:4000"
 echo ""
-echo "Press Ctrl+C to stop (data will NOT be saved)"
+echo "Press Ctrl+C to stop. Changes made this session will not be exported."
