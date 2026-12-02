@@ -113,6 +113,38 @@ fun AccountScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Spacer(modifier = Modifier.weight(1f))
+            currentUser?.let { user ->
+                BaseInput(
+                    label = if (user.notificationsEnabled) {
+                        "Notifications: On"
+                    } else {
+                        "Notifications: Off"
+                    },
+                    value = user.notificationsEnabled.toString(),
+                    onValueChange = { enabled ->
+                        viewModel.setNotificationsEnabled(enabled.toBoolean())
+                    },
+                    type = BaseInputType.Boolean,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isUpdatingNotifications,
+                )
+                if (viewModel.debugAccounts.isEmpty()) {
+                    BaseInput(
+                        label = "User Type",
+                        value = userTypeLabels[user.userType] ?: "",
+                        onValueChange = {label ->
+                            userTypeLabels.entries.firstOrNull() { it.value == label }
+                                ?.let { viewModel.switchUserType(it.key) }
+                        },
+                        type = BaseInputType.Dropdown(userTypeLabels.values.toList()),
+                        enabled = !isUpdatingType,
+                        placeholder = "Select User Type",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("change_type")
+                    )
+                }
+            }
             if (viewModel.debugAccounts.isNotEmpty()) {
                 val selectedDebugUserId by viewModel.selectedDebugUserId.collectAsStateWithLifecycle()
                 val selectedDebugAccount = viewModel.debugAccounts
@@ -141,36 +173,6 @@ fun AccountScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("debug_account"),
-                )
-            }
-            currentUser?.let { user ->
-                BaseInput(
-                    label = if (user.notificationsEnabled) {
-                        "Notifications: On"
-                    } else {
-                        "Notifications: Off"
-                    },
-                    value = user.notificationsEnabled.toString(),
-                    onValueChange = { enabled ->
-                        viewModel.setNotificationsEnabled(enabled.toBoolean())
-                    },
-                    type = BaseInputType.Boolean,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isUpdatingNotifications,
-                )
-                BaseInput(
-                    label = "User Type",
-                    value = userTypeLabels[user.userType] ?: "",
-                    onValueChange = {label ->
-                        userTypeLabels.entries.firstOrNull() { it.value == label }
-                            ?.let { viewModel.switchUserType(it.key) }
-                    },
-                    type = BaseInputType.Dropdown(userTypeLabels.values.toList()),
-                    enabled = !isUpdatingType,
-                    placeholder = "Select User Type",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("change_type")
                 )
             }
             BaseButton(

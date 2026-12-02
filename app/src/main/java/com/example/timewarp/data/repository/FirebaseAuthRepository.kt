@@ -38,16 +38,16 @@ class FirebaseAuthRepository @Inject constructor(
     override val debugAccounts: List<DebugUserAccount> =
         if (BuildConfig.DEBUG) {
             listOf(
-                DebugUserAccount("Entrant Account (ID not set)", null),
+                DebugUserAccount("Entrant Account", ENTRANT_USER_ID),
                 DebugUserAccount("Campsite Owner Account", CAMPSITE_OWNER_USER_ID),
-                DebugUserAccount("Admin Account (ID not set)", null),
+                DebugUserAccount("Admin Account", ADMIN_USER_ID),
             )
         } else {
             emptyList()
         }
 
     private val _selectedDebugUserId = MutableStateFlow(
-        CAMPSITE_OWNER_USER_ID.takeIf { BuildConfig.DEBUG }
+        ENTRANT_USER_ID.takeIf { BuildConfig.DEBUG }
     )
 
     override val selectedDebugUserId: StateFlow<String?> = _selectedDebugUserId.asStateFlow()
@@ -147,6 +147,8 @@ class FirebaseAuthRepository @Inject constructor(
     }
 
     private companion object {
-        const val CAMPSITE_OWNER_USER_ID = "VetUGtgcgJIZlt6ldRVgSHz5eapG"
+        const val ENTRANT_USER_ID = "account-entrant"
+        const val CAMPSITE_OWNER_USER_ID = "account-owner"
+        const val ADMIN_USER_ID = "account-admin"
     }
 }

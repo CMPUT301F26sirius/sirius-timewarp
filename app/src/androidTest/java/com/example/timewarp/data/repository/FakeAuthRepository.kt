@@ -24,7 +24,7 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
     private val currentUserIdState = MutableStateFlow<String?>(null)
 
     override val debugAccounts = listOf(
-        DebugUserAccount("Entrant Account", "account-user"),
+        DebugUserAccount("Entrant Account", "account-entrant"),
         DebugUserAccount("Campsite Owner Account", "account-owner"),
         DebugUserAccount("Admin Account", "account-admin"),
     )
