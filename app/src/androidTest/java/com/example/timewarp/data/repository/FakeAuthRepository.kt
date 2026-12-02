@@ -1,8 +1,10 @@
 package com.example.timewarp.data.repository
 
+import com.example.timewarp.domain.model.DebugUserAccount
 import com.example.timewarp.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,6 +22,16 @@ import javax.inject.Singleton
 @Singleton
 class FakeAuthRepository @Inject constructor() : AuthRepository {
     private val currentUserIdState = MutableStateFlow<String?>(null)
+
+    override val debugAccounts = listOf(
+        DebugUserAccount("Entrant Account", "account-user"),
+        DebugUserAccount("Campsite Owner Account", "account-owner"),
+        DebugUserAccount("Admin Account", "account-admin"),
+    )
+
+    override val selectedDebugUserId: StateFlow<String?> = currentUserIdState
+
+    override val isImpersonating: Boolean = false
 
     /**
      * Flow containing the currently authenticated fake user's ID.
@@ -49,6 +61,17 @@ class FakeAuthRepository @Inject constructor() : AuthRepository {
             currentUserIdState.value = it
         }
         return userId
+    }
+
+    override fun selectDebugUser(userId: String) {
+        require(debugAccounts.any { it.userId == userId }) {
+            "The requested fake debug user ID is not configured."
+        }
+        currentUserIdState.value = userId
+    }
+
+    override fun clearDebugUserSelection() {
+        currentUserIdState.value = null
     }
 
     /**

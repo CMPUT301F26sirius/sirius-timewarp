@@ -2,8 +2,8 @@ package com.example.timewarp.data.repository
 
 import android.net.Uri
 import com.example.timewarp.domain.model.Image
+import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.ImageRepository
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.channels.awaitClose
@@ -27,13 +27,13 @@ import javax.inject.Singleton
  *
  * @property firestore Firestore instance used to access image details.
  * @property storage Firebase Storage instance holding the image files.
- * @property auth Firebase Authentication, to record who uploaded each image.
+ * @property authRepository App identity used to record who uploaded each image.
  */
 @Singleton
 class FirebaseImageRepository @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val storage: FirebaseStorage,
-    private val auth: FirebaseAuth,
+    private val authRepository: AuthRepository,
 ) : ImageRepository {
     private val imagesCollection = firestore.collection("images")
 
@@ -62,7 +62,7 @@ class FirebaseImageRepository @Inject constructor(
      * @throws IllegalStateException if no user is signed in
      */
     override suspend fun uploadImage(uri: Uri): Image? {
-        val userId = auth.currentUser?.uid
+        val userId = authRepository.getUserId()
             ?: throw IllegalStateException("User must be authenticated.")
 
         val imageId = UUID.randomUUID().toString()

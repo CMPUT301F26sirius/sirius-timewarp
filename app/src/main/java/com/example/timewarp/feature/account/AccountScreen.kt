@@ -113,6 +113,36 @@ fun AccountScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Spacer(modifier = Modifier.weight(1f))
+            if (viewModel.debugAccounts.isNotEmpty()) {
+                val selectedDebugUserId by viewModel.selectedDebugUserId.collectAsStateWithLifecycle()
+                val selectedDebugAccount = viewModel.debugAccounts
+                    .firstOrNull { it.userId == selectedDebugUserId }
+                val debugAccountLabels = viewModel.debugAccounts.map { it.label }
+                val unavailableDebugAccountLabels = viewModel.debugAccounts
+                    .filter { it.userId == null }
+                    .map { it.label }
+                    .toSet()
+
+                BaseInput(
+                    label = "Debug account",
+                    value = selectedDebugAccount?.label.orEmpty(),
+                    onValueChange = { label ->
+                        viewModel.debugAccounts
+                            .firstOrNull { it.label == label && it.userId != null }
+                            ?.userId
+                            ?.let(viewModel::selectDebugUser)
+                    },
+                    type = BaseInputType.Dropdown(
+                        options = debugAccountLabels,
+                        disabledOptions = unavailableDebugAccountLabels,
+                    ),
+                    enabled = !isDeleting,
+                    placeholder = "Select debug account",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("debug_account"),
+                )
+            }
             currentUser?.let { user ->
                 BaseInput(
                     label = if (user.notificationsEnabled) {
@@ -156,6 +186,7 @@ fun AccountScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("delete_account"),
+                enabled = !isDeleting,
                 onClick = { showDelete = true }
             )
             Text(

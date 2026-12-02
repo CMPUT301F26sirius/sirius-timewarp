@@ -58,7 +58,8 @@ sealed interface BaseInputType {
     ) : BaseInputType
 
     data class Dropdown(
-        val options: List<String>
+        val options: List<String>,
+        val disabledOptions: Set<String> = emptySet(),
     ) : BaseInputType
 
     data object Boolean : BaseInputType
@@ -374,6 +375,7 @@ fun BaseInput(
                                             modifier = modifier.fillMaxWidth(),
                                         )
                                     },
+                                    enabled = option !in type.disabledOptions,
                                     onClick = {
                                         onValueChange(option)
                                         expanded = false

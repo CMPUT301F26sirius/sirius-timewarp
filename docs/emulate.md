@@ -88,6 +88,12 @@ Inspect collections:
 ### Storage Tab
 View uploaded images and their files.
 
+## Debug Account Switching
+
+In debug builds, the Account screen includes a **Debug account** dropdown. It defaults to the configured campsite owner UID (`VetUGtgcgJIZlt6ldRVgSHz5eapG`). Entrant and Admin options are visible but disabled until their user IDs are configured in `FirebaseAuthRepository`.
+
+This switches the app's selected user ID only; it does not switch the underlying Firebase Auth account. The local emulator's permissive rules allow this for development. Deleting while impersonating removes the selected app user's profile and related data, then clears the selection while keeping the underlying anonymous Firebase Auth account signed in.
+
 ## Common Tasks
 
 ### Clear All Data

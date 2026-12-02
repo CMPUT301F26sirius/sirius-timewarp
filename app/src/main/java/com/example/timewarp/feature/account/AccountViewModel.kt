@@ -2,6 +2,7 @@ package com.example.timewarp.feature.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.timewarp.domain.model.DebugUserAccount
 import com.example.timewarp.domain.model.UserType
 import com.example.timewarp.domain.repository.AuthRepository
 import com.example.timewarp.domain.repository.UserRepository
@@ -54,6 +55,9 @@ class AccountViewModel @Inject constructor(
     val currentUser = observeCurrentUser()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    val debugAccounts: List<DebugUserAccount> = authRepository.debugAccounts
+    val selectedDebugUserId = authRepository.selectedDebugUserId
+
     private val _isUpdatingNotifications = MutableStateFlow(false)
 
     val isUpdatingNotifications: StateFlow<Boolean> = _isUpdatingNotifications.asStateFlow()
@@ -71,6 +75,11 @@ class AccountViewModel @Inject constructor(
     )
 
     val isDeleting: StateFlow<Boolean> = _isDeleting.asStateFlow()
+
+    fun selectDebugUser(userId: String) {
+        authRepository.selectDebugUser(userId)
+    }
+
     /**
      * Responsible for turning notifications on or off
      *
@@ -110,13 +119,18 @@ class AccountViewModel @Inject constructor(
             return
         }
 
+        val isImpersonating = authRepository.isImpersonating
         viewModelScope.launch {
             _isDeleting.value = true
 
             try {
                 withContext(NonCancellable) {
                     deleteUserProfile(user.userId)
-                    authRepository.deleteAccount()
+                    if (isImpersonating) {
+                        authRepository.clearDebugUserSelection()
+                    } else {
+                        authRepository.deleteAccount()
+                    }
                 }
                 _state.value = AccountState.Deleted
             } catch (e: Exception) {

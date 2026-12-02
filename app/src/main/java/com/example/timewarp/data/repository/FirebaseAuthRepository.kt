@@ -1,10 +1,16 @@
 package com.example.timewarp.data.repository
 
+import com.example.timewarp.BuildConfig
+import com.example.timewarp.domain.model.DebugUserAccount
 import com.example.timewarp.domain.repository.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,14 +35,33 @@ import javax.inject.Singleton
 class FirebaseAuthRepository @Inject constructor(
     private val auth: FirebaseAuth,
 ) : AuthRepository {
-    /**
-     * Flow for acquiring current user's ID
-     *
-     * @return callbackFlow for the user's ID.
-     */
-    override val currentUserId: Flow<String?> = callbackFlow {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            trySend(auth.currentUser?.uid)
+    override val debugAccounts: List<DebugUserAccount> =
+        if (BuildConfig.DEBUG) {
+            listOf(
+                DebugUserAccount("Entrant Account (ID not set)", null),
+                DebugUserAccount("Campsite Owner Account", CAMPSITE_OWNER_USER_ID),
+                DebugUserAccount("Admin Account (ID not set)", null),
+            )
+        } else {
+            emptyList()
+        }
+
+    private val _selectedDebugUserId = MutableStateFlow(
+        CAMPSITE_OWNER_USER_ID.takeIf { BuildConfig.DEBUG }
+    )
+
+    override val selectedDebugUserId: StateFlow<String?> = _selectedDebugUserId.asStateFlow()
+
+    override val isImpersonating: Boolean
+        get() {
+            val firebaseUserId = auth.currentUser?.uid ?: return false
+            val selectedUserId = _selectedDebugUserId.value ?: return false
+            return BuildConfig.DEBUG && firebaseUserId != selectedUserId
+        }
+
+    private val firebaseUserId: Flow<String?> = callbackFlow {
+        val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            trySend(firebaseAuth.currentUser?.uid)
         }
 
         auth.addAuthStateListener(listener)
@@ -47,38 +72,58 @@ class FirebaseAuthRepository @Inject constructor(
     }
 
     /**
-     * Returns the ID of the currently signed-in Firebase user, and `null` when
-     * no user is authenticated.
+     * Flow for acquiring current user's ID
      *
-     * @return the current Firebase user's ID, and `null` if no user is signed in.
+     * @return callbackFlow for the user's ID.
+     */
+    override val currentUserId: Flow<String?> =
+        combine(firebaseUserId, selectedDebugUserId) { firebaseId, selectedId ->
+            effectiveUserId(firebaseId, selectedId)
+        }
+
+    /**
+     * Returns the app user ID, or `null` when no Firebase user is authenticated.
+     *
+     * @return the selected app user ID in debug mode, otherwise the Firebase UID.
      */
     override fun getUserId(): String? {
-        return auth.currentUser?.uid
+        return effectiveUserId(auth.currentUser?.uid, _selectedDebugUserId.value)
     }
 
     /**
-     * Signs in anonymously and returns the resulting Firebase user ID.
+     * Signs in anonymously and returns the resulting app user ID.
      *
      * If a Firebase user is already signed in, no additional sign-in request
      * is made and the existing user's ID is returned.
      *
-     * @return the signed-in Firebase user's ID.
+     * @return the signed-in app user ID.
      * @throws IllegalStateException if Firebase reports a successful sign-in
      * without returning a user.
      */
     override suspend fun signIn(): String {
-        val existingUser = auth.currentUser
-        if (existingUser != null) {
-            // Reuse the current session instead of creating another user.
-            return existingUser.uid
-        }
+        val firebaseUserId = auth.currentUser?.uid
+            ?: auth.signInAnonymously()
+                .await()
+                .user
+                ?.uid
+                // Firebase should always return a user after a successful sign-in.
+                ?: error("Anonymous sign-in did not return a user.")
 
-        return auth.signInAnonymously()
-            .await()
-            .user
-            ?.uid
-            // Firebase should always return a user after a successful sign-in.
-            ?: error("Anonymous sign-in did not return a user.")
+        return effectiveUserId(firebaseUserId, _selectedDebugUserId.value)
+            ?: error("Sign-in did not produce an app user ID.")
+    }
+
+    override fun selectDebugUser(userId: String) {
+        check(BuildConfig.DEBUG) { "Debug identities can only be selected in debug builds." }
+        require(debugAccounts.any { it.userId == userId }) {
+            "The requested debug user ID is not configured."
+        }
+        _selectedDebugUserId.value = userId
+    }
+
+    override fun clearDebugUserSelection() {
+        check(BuildConfig.DEBUG) { "Debug identities can only be selected in debug builds." }
+        _selectedDebugUserId.value = null
     }
 
     /**
@@ -87,9 +132,21 @@ class FirebaseAuthRepository @Inject constructor(
      * @throws IllegalStateException if no user is signed in
      */
     override suspend fun deleteAccount() {
+        check(!isImpersonating) {
+            "Cannot delete the Firebase account while using a different debug identity."
+        }
         val user = auth.currentUser ?: error("No user is currently signed in.")
         user.delete().await()
         auth.signOut()
+        _selectedDebugUserId.value = null
     }
 
+    private fun effectiveUserId(firebaseUserId: String?, selectedUserId: String?): String? {
+        if (firebaseUserId == null) return null
+        return if (BuildConfig.DEBUG) selectedUserId ?: firebaseUserId else firebaseUserId
+    }
+
+    private companion object {
+        const val CAMPSITE_OWNER_USER_ID = "VetUGtgcgJIZlt6ldRVgSHz5eapG"
+    }
 }
