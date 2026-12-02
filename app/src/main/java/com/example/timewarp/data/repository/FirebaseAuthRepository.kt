@@ -38,16 +38,21 @@ class FirebaseAuthRepository @Inject constructor(
     override val debugAccounts: List<DebugUserAccount> =
         if (BuildConfig.DEBUG) {
             listOf(
-                DebugUserAccount("Entrant Account", ENTRANT_USER_ID),
-                DebugUserAccount("Campsite Owner Account", CAMPSITE_OWNER_USER_ID),
-                DebugUserAccount("Admin Account", ADMIN_USER_ID),
+                DebugUserAccount("Hammad (Entrant)", EXTRA_ENTRANT_1_USER_ID),
+                DebugUserAccount("Muhammad (Entrant)", EXTRA_ENTRANT_2_USER_ID),
+                DebugUserAccount("Eric (Entrant)", EXTRA_ENTRANT_3_USER_ID),
+                DebugUserAccount("Graeme (Entrant)", ENTRANT_USER_ID),
+                DebugUserAccount("Matvey (Owner)", EXTRA_OWNER_1_USER_ID),
+                DebugUserAccount("Robert (Owner)", EXTRA_OWNER_2_USER_ID),
+                DebugUserAccount("Vlad (Owner)", CAMPSITE_OWNER_USER_ID),
+                DebugUserAccount("Arron (Admin)", ADMIN_USER_ID),
             )
         } else {
             emptyList()
         }
 
     private val _selectedDebugUserId = MutableStateFlow(
-        ENTRANT_USER_ID.takeIf { BuildConfig.DEBUG }
+        EXTRA_ENTRANT_1_USER_ID.takeIf { BuildConfig.DEBUG }
     )
 
     override val selectedDebugUserId: StateFlow<String?> = _selectedDebugUserId.asStateFlow()
@@ -147,7 +152,12 @@ class FirebaseAuthRepository @Inject constructor(
     }
 
     private companion object {
+        const val EXTRA_ENTRANT_1_USER_ID = "extra-entrant-1"
+        const val EXTRA_ENTRANT_2_USER_ID = "extra-entrant-2"
+        const val EXTRA_ENTRANT_3_USER_ID = "extra-entrant-3"
         const val ENTRANT_USER_ID = "account-entrant"
+        const val EXTRA_OWNER_1_USER_ID = "extra-owner-1"
+        const val EXTRA_OWNER_2_USER_ID = "extra-owner-2"
         const val CAMPSITE_OWNER_USER_ID = "account-owner"
         const val ADMIN_USER_ID = "account-admin"
     }

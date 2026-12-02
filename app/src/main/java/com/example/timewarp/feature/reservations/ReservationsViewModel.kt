@@ -416,7 +416,7 @@ class ReservationsViewModel @Inject constructor(
             reservationId = reservationId,
             state = reservationState,
             title = campsiteName?.takeIf { it.isNotBlank() }?: "Campsite",
-            dateText = daysAgoText(timestamp),
+            dateText = "",
             canMakeReservation = canMakeReservation,
             campsiteId = campsiteId,
             guestName = guestName,
