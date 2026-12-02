@@ -27,15 +27,14 @@ The app automatically connects to emulators in **debug builds** and to productio
 ./scripts/emulate.sh
 ```
 
-1. In a separate terminal, build and run the app on an Android emulator:
+1. Start an Android Studio emulator, then forward the emulator service ports:
    ```bash
-   # In Android Studio: Build → Build Bundle(s)/APK(s) → Build APK
-   # Then run on the emulator
+   ./scripts/connect-emulator.sh
    ```
 
-2. Use the app to register, create campsites, lotteries, and reservations.
+2. Build and run the app on that emulator from Android Studio. Use it to register, create campsites, lotteries, and reservations.
 
-3. When done, press **Ctrl+C** in the emulator terminal. Data is **automatically saved** to `firebase-seed-data/`.
+3. When done, press **Ctrl+C** in the Firebase terminal. Data is **automatically saved** to `firebase-seed-data/`.
 
 ### Subsequent Runs: Use Seed Data
 
@@ -132,13 +131,15 @@ Error: JAVA_HOME not set or Java not found
 The scripts automatically use Android Studio's Java. Ensure Android Studio is installed at `/Applications/Android Studio.app`.
 
 ### App Can't Connect to Emulators
-- Ensure you're running a **debug build** (`BuildConfig.DEBUG = true`)
-- Check that emulators are running: http://localhost:4000 should load
-- Clear app data: Settings → Apps → Timewarp → Clear Data
-- Ensure the Android emulator is used (not a physical phone)
+- Ensure Firebase emulators are running: http://localhost:4000 should load.
+- Start the Android Studio emulator, then run `./scripts/connect-emulator.sh`.
+- Run the app as a **debug build** from Android Studio.
+- If you just changed the emulator configuration, rebuild and reinstall the debug app.
+- ADB forwarding is per-device and is removed when the emulator disconnects; rerun the helper after reconnecting.
+- This setup is for an Android Studio emulator. A physical phone needs a different host address and network/firewall setup.
 
 ### Cleartext Traffic Errors
-Debug builds include a network security policy allowing HTTP (cleartext) traffic to `10.0.2.2` (the host from the Android emulator). This is **debug-only** and not used in release builds.
+Debug builds include a network security policy allowing HTTP (cleartext) traffic to the local emulator endpoints. This is **debug-only** and not used in release builds.
 
 ### Data Isn't Persisting
 If using `./scripts/seed.sh`, data is intentionally **read-only**. Use `./scripts/emulate.sh` to save changes.
@@ -152,13 +153,13 @@ The app checks `BuildConfig.DEBUG` at initialization:
 ```kotlin
 // In FirebaseModule.kt
 if (BuildConfig.DEBUG) {
-    firestore.useEmulator("10.0.2.2", 8080)
-    auth.useEmulator("10.0.2.2", 9099)
-    storage.useEmulator("10.0.2.2", 9199)
+    firestore.useEmulator("127.0.0.1", 8080)
+    auth.useEmulator("127.0.0.1", 9099)
+    storage.useEmulator("127.0.0.1", 9199)
 }
 ```
 
-**10.0.2.2** is a special address: when running Android emulator on macOS/Linux, it refers to the host's localhost.
+Android's `adb reverse` forwards these device loopback ports to the Mac. This keeps the Firebase emulators bound to local interfaces instead of exposing the permissive development rules to other devices on the network.
 
 ### Security Rules
 
@@ -175,6 +176,7 @@ Production rules (deployed via Firebase Console) are separate and secure.
 ## Next Steps
 
 - Run `./scripts/emulate.sh` to create your first seed dataset
+- Run `./scripts/connect-emulator.sh` after starting the Android emulator
 - Browse **http://localhost:4000** to understand the data structure
 - Use `./scripts/seed.sh` during development for fast, consistent iterations
 

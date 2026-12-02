@@ -27,7 +27,7 @@ object FirebaseModule {
     fun provideFirebaseFirestore(): FirebaseFirestore {
         return FirebaseFirestore.getInstance().apply {
             if (BuildConfig.DEBUG) {
-                useEmulator("10.0.2.2", 8080)
+                useEmulator("127.0.0.1", 8080)
                 firestoreSettings = FirebaseFirestoreSettings.Builder()
                     .setPersistenceEnabled(false)
                     .build()
@@ -44,7 +44,7 @@ object FirebaseModule {
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth {
         return FirebaseAuth.getInstance().apply {
-            if (BuildConfig.DEBUG) useEmulator("10.0.2.2", 9099)
+            if (BuildConfig.DEBUG) useEmulator("127.0.0.1", 9099)
         }
     }
 
@@ -57,7 +57,7 @@ object FirebaseModule {
     @Singleton
     fun provideFirebaseStorage(): FirebaseStorage {
         return FirebaseStorage.getInstance().apply {
-            if (BuildConfig.DEBUG) useEmulator("10.0.2.2", 9199)
+            if (BuildConfig.DEBUG) useEmulator("127.0.0.1", 9199)
         }
     }
 }
