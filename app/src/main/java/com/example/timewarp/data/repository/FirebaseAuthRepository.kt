@@ -52,7 +52,7 @@ class FirebaseAuthRepository @Inject constructor(
         }
 
     private val _selectedDebugUserId = MutableStateFlow(
-        EXTRA_ENTRANT_1_USER_ID.takeIf { BuildConfig.DEBUG }
+        ENTRANT_USER_ID.takeIf { BuildConfig.DEBUG }
     )
 
     override val selectedDebugUserId: StateFlow<String?> = _selectedDebugUserId.asStateFlow()
